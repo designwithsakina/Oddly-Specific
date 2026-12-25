@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { scroll } from "@/lib/state";
+import { scroll, perFrame } from "@/lib/state";
 
 interface Particle {
   x: number;
@@ -29,6 +29,7 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
   const lastTimeRef = useRef(0);
   const particlesRef = useRef<Particle[]>([]);
   const historyRef = useRef<{ x: number; y: number; angle: number }[]>([]);
+  const tickRef = useRef(0);
   const isHoveringRef = useRef(false);
   const wasActiveRef = useRef(false);
 
@@ -127,8 +128,8 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
       const m = mouseRef.current;
       const dx = m.targetX - m.x;
       const dy = m.targetY - m.y;
-      m.x += dx * 0.08; // Slightly heavier than butterfly for a floating underwater feel
-      m.y += dy * 0.08;
+      m.x += dx * perFrame(0.08, dt); // Slightly heavier than butterfly for a floating underwater feel
+      m.y += dy * perFrame(0.08, dt);
 
       const speed = Math.sqrt(dx * dx + dy * dy);
       const speedFactor = Math.min(1.0, speed / 30); // 0 to 1 scaling speed
@@ -142,7 +143,7 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
         while (diff < -Math.PI) diff += Math.PI * 2;
         while (diff > Math.PI) diff -= Math.PI * 2;
         
-        rotationRef.current += diff * 0.08;
+        rotationRef.current += diff * perFrame(0.08, dt);
       }
 
       // Align manta ray head (straight up in original png) to face forward
@@ -173,7 +174,15 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
 
       // Track tail coordinates history for underwater wake streams
       if (opacity > 0.05 && isHoveringRef.current) {
-        historyRef.current.push({ x: tailX, y: tailY, angle: rotationRef.current });
+        // the trail keeps one point per 1/60s, so it is the same length on every screen; its newest point always follows the tail
+        tickRef.current += dt * 60;
+        const trail = historyRef.current;
+        if (tickRef.current >= 1 || trail.length === 0) {
+          tickRef.current %= 1;
+          trail.push({ x: tailX, y: tailY, angle: rotationRef.current });
+        } else {
+          trail[trail.length - 1] = { x: tailX, y: tailY, angle: rotationRef.current };
+        }
         if (historyRef.current.length > 25) {
           historyRef.current.shift();
         }
@@ -236,7 +245,7 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
       // 4b. Spawn glowing bioluminescent bubbles and sparks
       if (opacity > 0.05 && isHoveringRef.current) {
         const spawnChance = 0.12 + speedFactor * 0.48;
-        if (Math.random() < spawnChance) {
+        if (Math.random() < spawnChance * dt * 60) {
           const emitter = Math.floor(Math.random() * 3);
           let spawnX = 0;
           let spawnY = 0;
@@ -275,8 +284,8 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
       const activeParticles: Particle[] = [];
       for (let i = 0; i < particlesRef.current.length; i++) {
         const p = particlesRef.current[i];
-        p.x += p.vx;
-        p.y += p.vy;
+        p.x += p.vx * dt * 60;
+        p.y += p.vy * dt * 60;
 
         ctx.save();
         if (p.isBubble) {
@@ -292,7 +301,7 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
           ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha * opacity * 0.8})`;
           ctx.fill();
 
-          p.size += 0.04; // expand bubble size slightly
+          p.size += 0.04 * dt * 60; // expand bubble size slightly
         } else {
           // Filled glowing bioluminescent spark
           ctx.beginPath();
@@ -304,7 +313,7 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
         }
         ctx.restore();
 
-        p.alpha -= 0.012; // decay
+        p.alpha -= 0.012 * dt * 60; // decay
         if (p.alpha > 0) {
           activeParticles.push(p);
         }

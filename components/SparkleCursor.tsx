@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { scroll } from "@/lib/state";
+import { scroll, perFrame } from "@/lib/state";
 
 interface SparkleCursorProps {
   isServicesRoute?: boolean;
@@ -150,7 +150,7 @@ export default function SparkleCursor({ isServicesRoute = false }: SparkleCursor
 
       // Damp opacity for smooth fade entry/exit
       const targetOpacity = isActive ? 1.0 : 0.0;
-      opacityRef.current += (targetOpacity - opacityRef.current) * 0.1;
+      opacityRef.current += (targetOpacity - opacityRef.current) * perFrame(0.1, dt);
 
       // Let's also apply a fade out transition near the end of Section 4 to match the MantaRayCursor
       let cursorFade = 1.0;
@@ -179,14 +179,14 @@ export default function SparkleCursor({ isServicesRoute = false }: SparkleCursor
       const m = mouseRef.current;
       const dx = m.targetX - m.x;
       const dy = m.targetY - m.y;
-      m.x += dx * 0.18; // Magical, responsive float feel
-      m.y += dy * 0.18;
+      m.x += dx * perFrame(0.18, dt); // Magical, responsive float feel
+      m.y += dy * perFrame(0.18, dt);
 
       const speed = Math.sqrt(dx * dx + dy * dy);
       const speedFactor = Math.min(1.0, speed / 35); // normalized velocity factor
 
       // Rotate the main cursor sparkle slowly (pulsing on motion)
-      mainRotationRef.current += dt * 0.38 + speedFactor * 0.04;
+      mainRotationRef.current += dt * 0.38 + speedFactor * 0.04 * dt * 60;
 
       // Main cursor color - icy blue / light cyan
       const mainColor = "rgba(14, 165, 233, 0.85)"; // #0ea5e9

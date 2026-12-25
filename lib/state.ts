@@ -74,6 +74,11 @@ export function smoothstep(edge0: number, edge1: number, x: number) {
   return t * t * (3 - 2 * t);
 }
 
+/** Easing written as "move k of the way each frame at 60fps", corrected so it feels the same on 60, 120, 144 and 240Hz screens. */
+export function perFrame(k: number, dt: number) {
+  return 1 - Math.pow(1 - k, dt * 60);
+}
+
 /** Frame-rate independent damping toward a target. */
 export function damp(current: number, target: number, lambda: number, dt: number) {
   return lerp(current, target, 1 - Math.exp(-lambda * dt));

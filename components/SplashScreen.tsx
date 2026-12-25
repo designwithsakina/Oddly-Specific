@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { perFrame } from "@/lib/state";
 import LoaderOne from "@/components/ui/loader-one";
 
 // 1. Starfield Component to render a starry sky and a vertical Milky Way lane
@@ -163,7 +164,8 @@ function InteractiveClouds() {
     return list;
   }, []);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
     const time = state.clock.getElapsedTime();
     const mouseX = state.pointer.x * 6; // projected canvas coordinates
     const mouseY = state.pointer.y * 3.5 - 2.0; // offset down to the cloud layer
@@ -191,12 +193,12 @@ function InteractiveClouds() {
           cloud.targetX = currentBaseX + Math.cos(angle) * force * 1.6;
           cloud.targetY = currentBaseY + Math.sin(angle) * force * 1.0;
         } else {
-          cloud.targetX += (currentBaseX - cloud.targetX) * 0.03;
-          cloud.targetY += (currentBaseY - cloud.targetY) * 0.03;
+          cloud.targetX += (currentBaseX - cloud.targetX) * perFrame(0.03, dt);
+          cloud.targetY += (currentBaseY - cloud.targetY) * perFrame(0.03, dt);
         }
 
-        cloud.x += (cloud.targetX - cloud.x) * 0.06;
-        cloud.y += (cloud.targetY - cloud.y) * 0.06;
+        cloud.x += (cloud.targetX - cloud.x) * perFrame(0.06, dt);
+        cloud.y += (cloud.targetY - cloud.y) * perFrame(0.06, dt);
 
         sprite.position.set(cloud.x, cloud.y, cloud.z);
       });
@@ -296,6 +298,7 @@ const ScrambleText: React.FC<ScrambleTextProps> = ({ triggerText, targetText, is
       cancelAnimationFrame(animationRef.current);
     }
 
+    let last = performance.now(); // letters are timed in 1/60s, not in screen refreshes
     const update = () => {
       let complete = true;
       let output = "";
@@ -318,7 +321,9 @@ const ScrambleText: React.FC<ScrambleTextProps> = ({ triggerText, targetText, is
       setDisplayText(output);
 
       if (!complete) {
-        frameRef.current += 1;
+        const now = performance.now();
+        frameRef.current += ((now - last) / 1000) * 60;
+        last = now;
         animationRef.current = requestAnimationFrame(update);
       }
     };

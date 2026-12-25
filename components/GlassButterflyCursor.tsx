@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { scroll } from "@/lib/state";
+import { scroll, perFrame } from "@/lib/state";
 
 interface Particle {
   x: number;
@@ -24,6 +24,7 @@ export default function GlassButterflyCursor() {
   const lastTimeRef = useRef(0);
   const particlesRef = useRef<Particle[]>([]);
   const historyRef = useRef<{ x: number; y: number; angle: number }[]>([]);
+  const tickRef = useRef(0);
   const isHoveringRef = useRef(false);
   const wasActiveRef = useRef(false);
 
@@ -113,8 +114,8 @@ export default function GlassButterflyCursor() {
       const m = mouseRef.current;
       const dx = m.targetX - m.x;
       const dy = m.targetY - m.y;
-      m.x += dx * 0.12;
-      m.y += dy * 0.12;
+      m.x += dx * perFrame(0.12, dt);
+      m.y += dy * perFrame(0.12, dt);
 
       const speed = Math.sqrt(dx * dx + dy * dy);
       const speedFactor = Math.min(1.0, speed / 40); // 0 to 1 scaling speed
@@ -128,7 +129,7 @@ export default function GlassButterflyCursor() {
         while (diff < -Math.PI) diff += Math.PI * 2;
         while (diff > Math.PI) diff -= Math.PI * 2;
         
-        rotationRef.current += diff * 0.1;
+        rotationRef.current += diff * perFrame(0.1, dt);
       }
 
       const drawAngle = rotationRef.current + Math.PI / 4; // Align butterfly diagonal axis to point forwards
@@ -148,7 +149,15 @@ export default function GlassButterflyCursor() {
 
       // Track tail coordinate history for the wind stream effect
       if (opacity > 0.05 && isHoveringRef.current) {
-        historyRef.current.push({ x: tailX, y: tailY, angle: rotationRef.current });
+        // the trail keeps one point per 1/60s, so it is the same length on every screen; its newest point always follows the tail
+        tickRef.current += dt * 60;
+        const trail = historyRef.current;
+        if (tickRef.current >= 1 || trail.length === 0) {
+          tickRef.current %= 1;
+          trail.push({ x: tailX, y: tailY, angle: rotationRef.current });
+        } else {
+          trail[trail.length - 1] = { x: tailX, y: tailY, angle: rotationRef.current };
+        }
         if (historyRef.current.length > 20) {
           historyRef.current.shift();
         }
@@ -216,7 +225,7 @@ export default function GlassButterflyCursor() {
       if (opacity > 0.05 && isHoveringRef.current) {
         // Lower spawn rate, makes it feel like subtle crystal dust in the wind
         const spawnChance = 0.1 + speedFactor * 0.45;
-        if (Math.random() < spawnChance) {
+        if (Math.random() < spawnChance * dt * 60) {
           particlesRef.current.push({
             x: tailX + (Math.random() - 0.5) * 6,
             y: tailY + (Math.random() - 0.5) * 6,
@@ -233,8 +242,8 @@ export default function GlassButterflyCursor() {
       const activeParticles: Particle[] = [];
       for (let i = 0; i < particlesRef.current.length; i++) {
         const p = particlesRef.current[i];
-        p.x += p.vx;
-        p.y += p.vy;
+        p.x += p.vx * dt * 60;
+        p.y += p.vy * dt * 60;
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
@@ -244,7 +253,7 @@ export default function GlassButterflyCursor() {
         ctx.shadowColor = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${p.alpha * opacity})`;
         ctx.fill();
 
-        p.alpha -= 0.016; // decay rate
+        p.alpha -= 0.016 * dt * 60; // decay rate
         if (p.alpha > 0) {
           activeParticles.push(p);
         }

@@ -147,8 +147,15 @@ export default function ServicesExperience() {
       ctx.fill();
     };
 
+    let last = performance.now();
+    let owed = 0;
     const tick = () => {
-      time += 0.016;
+      // the shoal moves in steps of 1/60s, so it swims at the same speed on every screen
+      const now = performance.now();
+      owed = Math.min(owed + ((now - last) / 1000) * 60, 3);
+      last = now;
+      const steps = Math.floor(owed);
+      owed -= steps;
 
       const cw = tc.width;
       const ch = tc.height;
@@ -193,6 +200,8 @@ export default function ServicesExperience() {
 
       if (targetOp > 0.01) {
         // ── Simulate Schooling (Boids) Physics ──────────────────────────────
+        for (let step = 0; step < steps; step++) {
+        time += 0.016;
         for (let i = 0; i < school.length; i++) {
           const f = school[i];
 
@@ -273,10 +282,15 @@ export default function ServicesExperience() {
           // 7. Update tail wagging phase (faster wagging when swimming faster)
           const wagFreq = currentSpeed * 1.85 * f.tailWagSpeed;
           f.phase += wagFreq * 0.045 + 0.03;
+        }
+        }
+
+        for (let i = 0; i < school.length; i++) {
+          const f = school[i];
 
           // ── Render Fish ────────────────────────────────────────────────────
           tCtx.save();
-          tCtx.translate(f.x, f.y);
+          tCtx.translate(f.x - f.vx * (1 - owed), f.y - f.vy * (1 - owed));
           tCtx.rotate(f.angle);
           tCtx.globalAlpha = targetOp;
           

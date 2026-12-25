@@ -97,6 +97,7 @@ function ViewAllScramble({ isHovered }: { isHovered: boolean }) {
       cancelAnimationFrame(animationRef.current);
     }
 
+    let last = performance.now(); // letters are timed in 1/60s, not in screen refreshes
     const update = () => {
       let complete = true;
       let output = "";
@@ -119,7 +120,9 @@ function ViewAllScramble({ isHovered }: { isHovered: boolean }) {
       setDisplayText(output);
 
       if (!complete) {
-        frameRef.current += 1;
+        const now = performance.now();
+        frameRef.current += ((now - last) / 1000) * 60;
+        last = now;
         animationRef.current = requestAnimationFrame(update);
       }
     };

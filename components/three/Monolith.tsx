@@ -16,6 +16,8 @@ export default function Monolith() {
   const shard = useRef<THREE.Mesh>(null);
   const fresnel = useRef<THREE.ShaderMaterial>(null);
   const light = useRef<THREE.PointLight>(null);
+  const haloMesh = useRef<THREE.Mesh>(null);
+  const spin = useRef(0);
 
   const geometry = useMemo(() => {
     const geo = new THREE.IcosahedronGeometry(1, 0).toNonIndexed();
@@ -122,8 +124,16 @@ export default function Monolith() {
       group.current.scale.setScalar(s);
       // gentle idle float + faster spin as you approach
       group.current.position.y = 1.45 + Math.sin(t * 0.6) * 0.06;
-      group.current.rotation.y = t * (0.12 + p * 0.25) + diveScale;
+      // add up the turn a little each frame. Multiplying total time by a speed that changes with scroll
+      // made it whirl round, and faster the longer the page had been open.
+      spin.current += Math.min(dt, 0.05) * (0.12 + p * 0.25);
+      group.current.rotation.y = spin.current + diveScale;
       group.current.rotation.z = Math.sin(t * 0.3) * 0.05;
+      // the glow behind it always faces the viewer (turned side-on it showed as a thin blue line)
+      if (haloMesh.current) {
+        haloMesh.current.quaternion.copy(group.current.quaternion).invert();
+        haloMesh.current.position.set(0, 0, -0.6).applyQuaternion(haloMesh.current.quaternion);
+      }
     }
     if (light.current) light.current.intensity = lerp(6, 16, p);
   });
@@ -135,7 +145,7 @@ export default function Monolith() {
       </mesh>
 
       {/* billboard-ish halo behind the shard */}
-      <mesh position={[0, 0, -0.6]} scale={[4.2, 4.6, 1]} material={halo}>
+      <mesh ref={haloMesh} position={[0, 0, -0.6]} scale={[4.2, 4.6, 1]} material={halo}>
         <planeGeometry args={[1, 1]} />
       </mesh>
 

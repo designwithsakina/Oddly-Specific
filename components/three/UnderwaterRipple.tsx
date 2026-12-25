@@ -27,7 +27,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useFBO } from "@react-three/drei";
 import * as THREE from "three";
-import { scroll, pointer, clamp01 } from "@/lib/state";
+import { scroll, pointer, clamp01, perFrame } from "@/lib/state";
 
 const INTENSITY = 3;
 const FINENESS = 6;
@@ -42,7 +42,9 @@ void main(){
   float p=texture2D(uPrev,vUv).r;
   float l=texture2D(uCurr,vUv-vec2(uTexel.x,0.0)).r; float r=texture2D(uCurr,vUv+vec2(uTexel.x,0.0)).r;
   float t=texture2D(uCurr,vUv+vec2(0.0,uTexel.y)).r; float b=texture2D(uCurr,vUv-vec2(0.0,uTexel.y)).r;
-  float next=((l+r+t+b)*0.5 - p)*uDamping;
+  // the last stretch before the frame edge soaks waves up, so they leave the screen and do not bounce back
+  vec2 e=min(vUv,1.0-vUv); float edge=mix(0.90,1.0,smoothstep(0.0,0.09,min(e.x,e.y)));
+  float next=((l+r+t+b)*0.5 - p)*uDamping*edge;
   gl_FragColor=vec4(next,0.0,0.0,1.0);
 }`;
 
@@ -64,14 +66,16 @@ const displayVert = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projecti
 
 const displayFrag = `
 precision highp float; varying vec2 vUv;
-uniform sampler2D uHeight;
+uniform sampler2D uHeight; uniform sampler2D uHeightPrev; uniform float uBlend;
 uniform sampler2D uVideo1; uniform sampler2D uVideo2;
 uniform float uVideo1Opacity; uniform float uVideo2Opacity;
 uniform vec2 uTexel;
 uniform float uAspectCanvas; uniform float uAspectVideo; uniform float uRefract; uniform float uOpacity;
+// the water between two steps, so it glides on fast screens
+float water(vec2 p){ return mix(texture2D(uHeightPrev,p).r, texture2D(uHeight,p).r, uBlend); }
 void main(){
-  float hl=texture2D(uHeight,vUv-vec2(uTexel.x,0.0)).r; float hr=texture2D(uHeight,vUv+vec2(uTexel.x,0.0)).r;
-  float ht=texture2D(uHeight,vUv+vec2(0.0,uTexel.y)).r; float hb=texture2D(uHeight,vUv-vec2(0.0,uTexel.y)).r;
+  float hl=water(vUv-vec2(uTexel.x,0.0)); float hr=water(vUv+vec2(uTexel.x,0.0));
+  float ht=water(vUv+vec2(0.0,uTexel.y)); float hb=water(vUv-vec2(0.0,uTexel.y));
   vec2 grad=vec2(hr-hl, ht-hb);
   vec2 uv=vUv; float ar=uAspectCanvas/uAspectVideo;
   if(ar>1.0){ uv.y=(uv.y-0.5)/ar+0.5; } else { uv.x=(uv.x-0.5)*ar+0.5; }
@@ -212,6 +216,8 @@ export default function UnderwaterRipple({ video1, video2, activeThreshold = 0.0
       new THREE.ShaderMaterial({
         uniforms: {
           uHeight: { value: null },
+          uHeightPrev: { value: null },
+          uBlend: { value: 1 },
           uVideo1: { value: null },
           uVideo2: { value: null },
           uVideo1Opacity: { value: 1 },
@@ -237,7 +243,8 @@ export default function UnderwaterRipple({ video1, video2, activeThreshold = 0.0
     };
   }, [displayMat]);
 
-  const pointerRef = useRef({ x: -1, y: -1, lastX: 0, lastY: 0, hasLast: false, moved: false });
+  const owedRef = useRef({ time: 0, tick: 0 });
+  const pointerRef = useRef({ sx: -1, sy: -1, x: -1, y: -1, lastX: 0, lastY: 0, hasLast: false, moved: false });
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       const p = pointerRef.current;
@@ -333,7 +340,7 @@ export default function UnderwaterRipple({ video1, video2, activeThreshold = 0.0
   // Priority -1: FBO simulation — runs BEFORE R3F's own scene render.
   // This guarantees the render target is null again before R3F touches the main scene,
   // preventing the GL state race that was blanking all 3D assets.
-  useFrame(() => {
+  useFrame((_, delta) => {
     const active = scroll.section3 > activeThreshold && scroll.section3 < 0.995;
     if (!active) return;
 
@@ -366,29 +373,40 @@ export default function UnderwaterRipple({ video1, video2, activeThreshold = 0.0
       const t = ring.a; ring.a = ring.b; ring.b = t;
     };
 
-    if (pr.moved && pr.x >= 0) {
-      if (!pr.hasLast) { pr.lastX = pr.x; pr.lastY = pr.y; pr.hasLast = true; }
-      const dx = pr.x - pr.lastX, dy = pr.y - pr.lastY;
-      const speed = Math.hypot(dx, dy);
-      const radius = Math.max(0.012, 0.026 - (FINENESS / 10) * 0.016);
-      const spacing = radius * 0.4;
-      const steps = Math.max(1, Math.ceil(speed / spacing));
-      const strength = ((0.022 + Math.min(speed * 0.6, 0.05)) * (INTENSITY / 4)) / Math.sqrt(steps);
-      let px = pr.lastX, py = pr.lastY;
-      for (let i = 1; i <= steps; i++) {
-        const tt = i / steps;
-        const sx = pr.lastX + dx * tt, sy = pr.lastY + dy * tt;
-        injectStroke(px, py, sx, sy, strength, radius);
-        px = sx; py = sy;
-      }
-      pr.lastX = pr.x; pr.lastY = pr.y; pr.moved = false;
-    } else if (pr.x >= 0) {
-      pr.hasLast = true; pr.lastX = pr.x; pr.lastY = pr.y;
-    }
-
+    // Same wave, same numbers, but paced by time: 120 small steps a second (2 per 1/60s, as before).
+    // It used to take 2 steps on every screen refresh, so a 240Hz screen ran the water 4x too fast.
     propMat.uniforms.uDamping.value = 0.985 + (VISCOSITY / 10) * 0.012;
-    const subSteps = REDUCED ? 1 : 2;
-    for (let s = 0; s < subSteps; s++) {
+    const rate = REDUCED ? 60 : 120;
+    const owed = owedRef.current;
+    owed.time = Math.min(owed.time + Math.min(delta, 0.05) * rate, 6);
+    while (owed.time >= 1) {
+      owed.time -= 1;
+      owed.tick += 1;
+
+      // stir the water once per 1/60s, along an eased path so the wake is one soft curve
+      if (pr.x >= 0 && (REDUCED || owed.tick % 2 === 0)) {
+        if (!pr.hasLast) { pr.sx = pr.lastX = pr.x; pr.sy = pr.lastY = pr.y; pr.hasLast = true; }
+        const k = perFrame(0.22, 1 / 60);
+        pr.sx += (pr.x - pr.sx) * k;
+        pr.sy += (pr.y - pr.sy) * k;
+        const dx = pr.sx - pr.lastX, dy = pr.sy - pr.lastY;
+        const speed = Math.hypot(dx, dy);
+        if (speed > 0.0006) {
+          const radius = Math.max(0.012, 0.026 - (FINENESS / 10) * 0.016);
+          const spacing = radius * 0.4;
+          const steps = Math.max(1, Math.ceil(speed / spacing));
+          const strength = ((0.022 * Math.min(speed / 0.004, 1) + Math.min(speed * 0.6, 0.05)) * (INTENSITY / 4)) / Math.sqrt(steps);
+          let px = pr.lastX, py = pr.lastY;
+          for (let i = 1; i <= steps; i++) {
+            const tt = i / steps;
+            const sx = pr.lastX + dx * tt, sy = pr.lastY + dy * tt;
+            injectStroke(px, py, sx, sy, strength, radius);
+            px = sx; py = sy;
+          }
+          pr.lastX = pr.sx; pr.lastY = pr.sy;
+        }
+      }
+
       propMat.uniforms.uCurr.value = ring.a.texture;
       propMat.uniforms.uPrev.value = ring.prev.texture;
       gl.setRenderTarget(ring.b);
@@ -396,6 +414,8 @@ export default function UnderwaterRipple({ video1, video2, activeThreshold = 0.0
       const oldPrev = ring.prev; ring.prev = ring.a; ring.a = ring.b; ring.b = oldPrev;
     }
 
+    displayMat.uniforms.uHeightPrev.value = ring.prev.texture;
+    displayMat.uniforms.uBlend.value = owed.time;
     displayMat.uniforms.uHeight.value = ring.a.texture;
     displayMat.uniforms.uRefract.value = 0.015 + (INTENSITY / 10) * 0.045;
 

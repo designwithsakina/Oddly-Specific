@@ -51,6 +51,7 @@ const SmokeyCursor = () => {
     }];
     let dye: any, velocity: any, divergence: any, curlFBO: any, pressureFBO: any;
     let lastUpdateTime = Date.now();
+    let lastStep = 0;
     let colorUpdateTimer = 0.0;
 
     // Programs
@@ -82,7 +83,8 @@ const SmokeyCursor = () => {
 
       if (isWebGL2) {
         gl.getExtension("EXT_color_buffer_float");
-        supportLinearFiltering = !!gl.getExtension("OES_texture_float_linear");
+        gl.getExtension("OES_texture_float_linear");
+        supportLinearFiltering = true; // half-float textures are always smooth in WebGL2. The old check asked about full float, and on some graphics cards that dropped the smoke to a small, blocky version
       } else {
         halfFloat = gl.getExtension("OES_texture_half_float");
         supportLinearFiltering = !!gl.getExtension("OES_texture_half_float_linear");
@@ -815,19 +817,15 @@ const SmokeyCursor = () => {
       colorUpdateTimer += dt * config.COLOR_UPDATE_SPEED;
       if (colorUpdateTimer >= 1) {
         colorUpdateTimer = wrap(colorUpdateTimer, 0, 1);
-        pointers.forEach((p) => {
-          p.color = generateColor();
+        pointers.forEach((p: any) => {
+          p.nextColor = generateColor();
         });
       }
-    };
-
-    const applyInputs = () => {
-      for (const p of pointers) {
-        if (p.moved) {
-          p.moved = false;
-          splatPointer(p);
-        }
-      }
+      // same three colours, melting into each other
+      pointers.forEach((p: any) => {
+        const n = p.nextColor, c = p.color, k = 0.12;
+        if (n) p.color = { r: c.r + (n.r - c.r) * k, g: c.g + (n.g - c.g) * k, b: c.b + (n.b - c.b) * k };
+      });
     };
 
     const step = (dt: any) => {
@@ -1024,10 +1022,15 @@ const SmokeyCursor = () => {
       blit(target, false);
     };
 
-    const splatPointer = (pointer: any) => {
-      const dx = pointer.deltaX * config.SPLAT_FORCE;
-      const dy = pointer.deltaY * config.SPLAT_FORCE;
-      splat(pointer.texcoordX, pointer.texcoordY, dx, dy, pointer.color);
+    const splatPointer = (pointer: any, from: number, to: number, parts: number) => {
+      const ax = pointer.texcoordX - pointer.prevTexcoordX, ay = pointer.texcoordY - pointer.prevTexcoordY;
+      const n = Math.min(6, Math.max(1, Math.ceil(Math.hypot(pointer.deltaX, pointer.deltaY) / parts / 0.006)));
+      const k = 1 / (n * parts);
+      const c = { r: pointer.color.r * k, g: pointer.color.g * k, b: pointer.color.b * k };
+      for (let i = 1; i <= n; i++) {
+        const at = from + ((to - from) * i) / n;
+        splat(pointer.prevTexcoordX + ax * at, pointer.prevTexcoordY + ay * at, pointer.deltaX * config.SPLAT_FORCE * k, pointer.deltaY * config.SPLAT_FORCE * k, c);
+      }
     };
 
     const splat = (x: any, y: any, dx: any, dy: any, color: any) => {
@@ -1090,10 +1093,10 @@ const SmokeyCursor = () => {
 
     const updatePointerMoveData = (pointer: any, posX: any, posY: any, color: any) => {
       if (!canvas) return;
-      pointer.prevTexcoordX = pointer.texcoordX;
-      pointer.prevTexcoordY = pointer.texcoordY;
+      // measured from the last drawn step, so nothing is lost when several moves arrive between two steps
       pointer.texcoordX = posX / canvas.width;
       pointer.texcoordY = 1 - posY / canvas.height;
+      if (!pointer.seen) { pointer.seen = true; pointer.prevTexcoordX = pointer.texcoordX; pointer.prevTexcoordY = pointer.texcoordY; }
       pointer.deltaX = correctDeltaX(pointer.texcoordX - pointer.prevTexcoordX);
       pointer.deltaY = correctDeltaY(pointer.texcoordY - pointer.prevTexcoordY);
       pointer.moved = Math.abs(pointer.deltaX) > 0 || Math.abs(pointer.deltaY) > 0;
@@ -1119,11 +1122,26 @@ const SmokeyCursor = () => {
         animationIdRef.current = null;
         return;
       }
+      // one step per 1/60s, as it was tuned. On a 144 or 240Hz screen it used to run on every refresh and pile up colour
+      const now = performance.now();
+      if (now - lastStep < 1000 / 60 - 1.5) {
+        animationIdRef.current = requestAnimationFrame(updateFrame);
+        return;
+      }
+      lastStep = now - lastStep > 60 ? now : lastStep + 1000 / 60;
       const dt = calcDeltaTime();
       if (resizeCanvas()) initFramebuffers();
       updateColors(dt);
-      applyInputs();
-      step(dt);
+      // a fast flick is drawn in up to 3 smaller parts, so its front edge has no rings
+      const far = Math.max(...pointers.map((p: any) => (p.moved ? Math.hypot(p.deltaX, p.deltaY) : 0)));
+      const parts = Math.min(3, Math.max(1, Math.ceil(far / 0.012)));
+      const live = pointers.filter((p: any) => p.moved);
+      live.forEach((p: any) => { p.moved = false; });
+      for (let i = 1; i <= parts; i++) {
+        live.forEach((p: any) => splatPointer(p, (i - 1) / parts, i / parts, parts));
+        step(dt / parts);
+      }
+      live.forEach((p: any) => { p.prevTexcoordX = p.texcoordX; p.prevTexcoordY = p.texcoordY; });
       render(null);
       animationIdRef.current = requestAnimationFrame(updateFrame);
     };
