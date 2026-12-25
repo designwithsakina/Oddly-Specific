@@ -1,3 +1,4 @@
+import { clip } from "@/lib/media";
 import * as THREE from "three";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -23,7 +24,7 @@ export default function WaterfallBackdrop() {
     if (typeof window === "undefined") return { videoA: null, videoB: null };
     const createVid = () => {
       const v = document.createElement("video");
-      v.src = "https://pub-0c93a368d7e440289749f18d3bc77b75.r2.dev/compressed/waterfall.mp4";
+      v.src = clip("waterfall");
       v.loop = false; // We control the loop programmatically
       v.muted = true;
       v.playsInline = true;

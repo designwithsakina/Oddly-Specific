@@ -31,6 +31,12 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
+        {/* some browsers and in-app views block storage, and just reading it crashed the page. Fall back to memory. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `["sessionStorage","localStorage"].forEach(function(k){try{window[k].getItem("x")}catch(e){var m={};Object.defineProperty(window,k,{configurable:true,value:{getItem:function(a){return a in m?m[a]:null},setItem:function(a,b){m[a]=String(b)},removeItem:function(a){delete m[a]},clear:function(){m={}}}})}})`,
+          }}
+        />
         {children}
         {/* blue-purple gradient wash, then film grain + vignette */}
         <div className="aurora" aria-hidden />

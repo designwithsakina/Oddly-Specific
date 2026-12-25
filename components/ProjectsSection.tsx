@@ -1,5 +1,6 @@
 "use client";
 
+import Clip from "@/components/Clip";
 import { useEffect, useRef, useState } from "react";
 import { scroll, pointer, smoothstep, clamp01 } from "@/lib/state";
 
@@ -691,7 +692,6 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
       >
         <video
           ref={vRef1}
-          src="https://pub-0c93a368d7e440289749f18d3bc77b75.r2.dev/compressed/underwater.mp4"
           crossOrigin="anonymous"
           preload="metadata"
           muted
@@ -706,10 +706,11 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
             maxWidth: "none",
             maxHeight: "none"
           }}
-        />
+        >
+          <Clip name="underwater" />
+        </video>
         <video
           ref={vRef2}
-          src="https://pub-0c93a368d7e440289749f18d3bc77b75.r2.dev/compressed/underwater.mp4"
           crossOrigin="anonymous"
           preload="metadata"
           muted
@@ -724,7 +725,9 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
             maxWidth: "none",
             maxHeight: "none"
           }}
-        />
+        >
+          <Clip name="underwater" />
+        </video>
         {/* Deep blue color overlay to match the waterfall backdrop's tint */}
         <div
           className="absolute inset-0 pointer-events-none"

@@ -1,5 +1,6 @@
 "use client";
 
+import Clip from "@/components/Clip";
 import { useEffect, useRef, useState } from "react";
 import { scroll, pointer, damp } from "@/lib/state";
 import InteractiveTypography from "./InteractiveTypography";
@@ -457,7 +458,6 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       >
         <video
           ref={vRef1}
-          src="https://pub-0c93a368d7e440289749f18d3bc77b75.r2.dev/compressed/services-bg.mp4"
           preload="metadata"
           muted
           playsInline
@@ -471,10 +471,11 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
             maxWidth: "none",
             maxHeight: "none"
           }}
-        />
+        >
+          <Clip name="services-bg" />
+        </video>
         <video
           ref={vRef2}
-          src="https://pub-0c93a368d7e440289749f18d3bc77b75.r2.dev/compressed/services-bg.mp4"
           preload="metadata"
           muted
           playsInline
@@ -488,7 +489,9 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
             maxWidth: "none",
             maxHeight: "none"
           }}
-        />
+        >
+          <Clip name="services-bg" />
+        </video>
         {/* Fullscreen subtle blur overlay to match home page blur style and enhance text legibility, fading out with the text */}
         <div
           ref={blurPatchRef}
