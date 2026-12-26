@@ -484,7 +484,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
             We believe in creating design that isn&apos;t just seen, but felt. Over the years, we have crafted immersive visual systems and digital products for exceptional brands.
           </p>
           <p className="font-sans text-[clamp(0.85rem,1vw,1.05rem)] font-light leading-relaxed text-white/70 text-center">
-            From high-energy fan arenas for <strong className="text-white font-medium">FanCode</strong> and <strong className="text-white font-medium">Heineken</strong>, to custom mugs and puzzles for <strong className="text-white font-medium">Google</strong>, and conceptual art direction featured at <strong className="text-white font-medium">Lakmé Fashion Week</strong>, our work combines deep storytelling with rigorous execution to leave a lasting mark.
+            We shape identities, websites, pitch decks, packaging and campaigns for brands with something to say. <strong className="text-white font-medium">L’Oréal Paris</strong>, <strong className="text-white font-medium">Google</strong>, <strong className="text-white font-medium">Amazon</strong>, <strong className="text-white font-medium">Heineken</strong>, <strong className="text-white font-medium">Kingfisher</strong>, <strong className="text-white font-medium">vivo</strong>, <strong className="text-white font-medium">FanCode</strong> and <strong className="text-white font-medium">Ace of Pubs</strong> are a few we’ve worked with.
           </p>
         </div>
       </div>

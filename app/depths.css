@@ -13,7 +13,8 @@
 :where(#cards-room) header p{margin:0 auto;max-width:44ch}:where(#cards-room) header h1+p{font-weight:500}:where(#cards-room) header h1+p+p{font-size:14px;font-weight:300;letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
 /* the deck's movement: sizes, offsets and timings from TestimonialsBlurOverlay.tsx */
 :where(#cards-room) #view{position:fixed;inset:0;animation:cards-room-enter 2s cubic-bezier(.65,0,.35,1) both}@keyframes cards-room-enter{from{opacity:0;transform:scale(.85);filter:blur(15px)}}
-:where(#cards-room) #deck{position:absolute;inset:0;overflow:hidden;display:flex;justify-content:center;gap:5.2vw;padding-top:46vh;}
+/* cards melt away only along the very top and bottom of the screen: the mask from TestimonialsBlurOverlay.tsx */
+:where(#cards-room) #deck{position:absolute;inset:0;overflow:hidden;display:flex;justify-content:center;gap:5.2vw;padding-top:46vh;-webkit-mask-image:linear-gradient(to bottom,transparent 2%,#fff 14%,#fff 86%,transparent 98%);mask-image:linear-gradient(to bottom,transparent 2%,#fff 14%,#fff 86%,transparent 98%)}
 :where(#cards-room) .col{display:flex;flex-direction:column;gap:5.2vh;height:max-content;width:clamp(100px,11.5vw,190px);transition:transform .8s cubic-bezier(.16,1,.3,1);will-change:transform}
 :where(#cards-room) .card{display:block;width:100%;aspect-ratio:723/1024;border-radius:7%/5%;container-type:inline-size;position:relative;overflow:hidden;box-shadow:0 22px 44px rgba(0,0,0,.6),0 0 26px rgba(70,170,255,.14);transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .45s}
 :where(#cards-room) .float{animation:cards-room-tarotCardFloat 6.4s ease-in-out infinite}@keyframes cards-room-tarotCardFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(1deg)}}
@@ -159,9 +160,10 @@
 #cards-room #view { animation: none; opacity: 0; }
 #cards-room.come #view { opacity: 1; animation: cards-room-enter 2s cubic-bezier(.65, 0, .35, 1) both; }
 #cards-room.back #view { opacity: 1; animation: cards-room-back 1.3s cubic-bezier(.16, 1, .3, 1) both; }
-#cards-room.gone #view { opacity: 0; animation: cards-room-gone .9s cubic-bezier(.5, 0, .75, 0) both; }
+#cards-room.gone #view { opacity: 0; animation: cards-room-gone 1.1s cubic-bezier(.45, 0, .55, 1) both; }
+#cards-room.gone .col { translate: 0 -20vh; transition: transform .8s cubic-bezier(.16, 1, .3, 1), translate 1.1s cubic-bezier(.45, 0, .55, 1); }
 @keyframes cards-room-back { from { opacity: 0; transform: translateY(-9vh); } }
-@keyframes cards-room-gone { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-12vh); } }
+@keyframes cards-room-gone { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-30px); } }
 .depth-room :is(input, textarea) { -webkit-user-select: text; user-select: text; }
 #designer-room #contact, #designer-room #pick .in { touch-action: pan-y; }
 .depth-wait { position: fixed; inset: 0; z-index: 52; display: grid; place-items: center; pointer-events: none; font: 400 .62rem var(--font-sans), sans-serif; letter-spacing: .38em; text-transform: uppercase; color: rgba(255, 255, 255, .6); opacity: 0; transition: opacity .5s; }

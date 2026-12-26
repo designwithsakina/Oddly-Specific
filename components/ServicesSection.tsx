@@ -646,7 +646,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         <span className="font-display font-light text-[clamp(1.0rem,1.4vw,1.25rem)] tracking-[0.18em] uppercase hero-glow-text select-none">
           It&apos;s waiting.
         </span>
-        <span className="font-display font-medium text-[clamp(0.6rem,0.8vw,0.75rem)] tracking-[0.2em] uppercase hero-glow-text select-none mt-1 by-mouse" style={{ opacity: found ? 0 : 1, transition: "opacity 1.2s" }}>
+        <span className="font-sans font-medium text-white text-[clamp(0.6rem,0.8vw,0.75rem)] tracking-[0.2em] uppercase select-none mt-1 by-mouse" style={{ opacity: found ? 0 : 1, transition: "opacity 1.2s" }}>
           HOVER TO DISCOVER.
         </span>
       </div>
