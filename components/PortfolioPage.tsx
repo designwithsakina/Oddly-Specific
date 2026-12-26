@@ -77,6 +77,10 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
 
+    // a picture the graphics card has dropped must never show as a white sheet
+    const gone = (e: Event) => { (e.target as HTMLElement).style.visibility = "hidden"; };
+    document.addEventListener("webglcontextlost", gone, true);
+
     const handleSectionChange = (e: Event) => {
       const section = (e as CustomEvent).detail;
       setCurrentSection(section);
@@ -85,6 +89,7 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
 
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
+      document.removeEventListener("webglcontextlost", gone, true);
       window.removeEventListener("section-changed", handleSectionChange);
     };
   }, []);

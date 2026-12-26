@@ -17,6 +17,35 @@ interface ServiceCardProps {
   onOpen?: () => void;
 }
 
+/** The name on a card. It unscrambles the way it did on the original cards: when the jellyfish reaches it, and again when the card turns over. */
+const CHARS = "!<>-_\\/[]{}=+*^?#";
+function CardName({ text, className = "", live = false }: { text: string; className?: string; live?: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current!, words = [...el.children] as HTMLElement[], calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let timer: any = null;
+    const run = () => {
+      if (calm) return;
+      clearInterval(timer);
+      let n = 0;
+      timer = setInterval(() => {
+        let at = 0;
+        words.forEach((w) => { w.textContent = [...w.dataset.t!].map((c) => (c === "\u00a0" || at++ < n ? c : CHARS[Math.floor(Math.random() * CHARS.length)])).join(""); });
+        n += 0.5;
+        if (n > text.length) { clearInterval(timer); words.forEach((w) => { w.textContent = w.dataset.t!; }); }
+      }, 30);
+    };
+    const card = el.closest(".services-glass-card-wrapper")!;
+    if (live) run(); else card.addEventListener("card-lit", run);
+    return () => { clearInterval(timer); card.removeEventListener("card-lit", run); };
+  }, [text, live]);
+  return (
+    <span ref={ref} aria-label={text} className={`services-card-title hero-glow-text hero-glow-text-waterfall font-display font-light uppercase ${className}`}>
+      {text.split(" ").map((w) => <span key={w} data-t={w} aria-hidden className="block whitespace-nowrap">{w}</span>)}
+    </span>
+  );
+}
+
 function ServiceCard({ header, description, className = "", delayIndex, onOpen }: ServiceCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [showBackFace, setShowBackFace] = useState(false);
@@ -111,7 +140,7 @@ function ServiceCard({ header, description, className = "", delayIndex, onOpen }
           /* Front Face (unhovered cover) */
           <div className="absolute inset-0 p-[18px] flex items-center justify-end w-full h-full select-none">
             {/* the name shows itself when the jellyfish lights the card */}
-            <span className="services-card-name services-card-title services-card-header-glow font-display uppercase">{header}</span>
+            <CardName text={header} className="services-card-name" />
             <span className="font-display font-thin text-[3.0rem] leading-none text-white/40 tracking-wider">
               0{delayIndex + 1}
             </span>
@@ -133,9 +162,7 @@ function ServiceCard({ header, description, className = "", delayIndex, onOpen }
             <div className={`services-glass-card-content flex flex-col justify-center gap-1 max-w-[65%] text-left z-10 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               showText ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-90 translate-y-2"
             }`}>
-              <span className="services-card-title services-card-header-glow font-display uppercase">
-                {header}
-              </span>
+              <CardName text={header} live />
               <p className="font-sans text-[0.74rem] leading-snug text-[#c8ddf0]/85">
                 {description}
               </p>
@@ -162,13 +189,14 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
   const bottomTextRef = useRef<HTMLDivElement>(null);
   const seaRef = useRef<HTMLDivElement>(null);
   const lamp = useRef({ x: 0.5, y: 0.5 });
-  const lit = useRef<{ card: HTMLElement; k: number; x: number; y: number; w: number; h: number }[]>([]);
+  const lit = useRef<{ card: HTMLElement; k: number; pop: number; here: boolean; bright: boolean; x: number; y: number; w: number; h: number }[]>([]);
   const measured = useRef(0);
   const [found, setFound] = useState(false); // the hint has done its job once a card has been opened
   const onOpen = () => setFound(true);
   const activeRef = useRef(1);
   const wasHere = useRef(false);
   const shade = useRef(1);
+  const shown = useRef(0);
 
   useEffect(() => {
     let raf = 0;
@@ -384,14 +412,16 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
 
       // the jellyfish lights the cards. On wide screens she swims past them one by one; on a phone each beat of hers reaches the next card
       if (wasHere.current !== opacity * exitOpacity > 0.005) { wasHere.current = !wasHere.current; if (!wasHere.current) setFound(false); } // a new visit, a new hint
-      const cards = cardsContainerRef.current, showing = cardsOpacity * exitOpacity > 0.5;
-      if (cards && showing) {
+      const cards = cardsContainerRef.current, showing = cardsOpacity * exitOpacity > 0.02;
+      if (!showing && shown.current) { shown.current = 0; lit.current.forEach((c) => { c.here = c.bright = false; c.pop = c.k = 0; c.card.style.setProperty("--pop", "0"); c.card.style.opacity = "0"; c.card.style.setProperty("--cards-opacity", "0"); }); }
+      if (showing && cardsOpacity > 0.98 && !shown.current) { shown.current = now; measured.current = 0; } // the words have gone and it is dark: now she sets off
+      if (cards && showing && shown.current) {
         const h = window.innerHeight, w = window.innerWidth, L = lit.current;
         if (now - measured.current > 1000) {
           measured.current = now;
           cards.querySelectorAll<HTMLElement>(".services-glass-card-wrapper").forEach((card, i) => {
             const r = card.getBoundingClientRect();
-            L[i] = { card, k: L[i]?.k ?? 0, x: r.left, y: r.top, w: r.width, h: r.height };
+            L[i] = { card, k: L[i]?.k ?? 0, pop: L[i]?.pop ?? 0, here: L[i]?.here ?? false, bright: L[i]?.bright ?? false, x: r.left, y: r.top, w: r.width, h: r.height };
           });
           const left = Math.max(...L.slice(0, 3).map((c) => c.x + c.w)), right = Math.min(...L.slice(3).map((c) => c.x)), beside = h * 0.15;
           const at = (c: (typeof L)[0], x: number) => [x, c.y + c.h / 2];
@@ -411,6 +441,13 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
           const wave = (now - services.flash) / 1000 - Math.hypot(c.x + c.w / 2 - jx, c.y + c.h / 2 - services.y * h) / Math.hypot(w, h) * 1.3;
           if (wave > 0 && wave < 3.2) want = 1;
           c.k = damp(c.k, want, wave > 0 && wave < 3.2 ? 7 : 3.2, dt);
+          // out of the dark: a card is only there once her light, or yours, has reached it
+          if (!c.here && now - shown.current > 700 && (c.k > 0.3 || c.card.matches(":hover") || (!services.route && now - shown.current > 1100 + i * 600) || now - shown.current > 9000 + i * 160)) { c.here = true; if (c.k < 0.45) c.card.dispatchEvent(new Event("card-lit")); }
+          c.pop = damp(c.pop, c.here ? 1 : 0, 4.2, dt);
+          if (c.k > 0.45 && !c.bright) { c.bright = true; c.card.dispatchEvent(new Event("card-lit")); } else if (c.k < 0.12) c.bright = false;
+          c.card.style.setProperty("--pop", c.pop.toFixed(3));
+          c.card.style.opacity = (Math.min(1, c.pop * 1.6) * exitOpacity).toFixed(3);
+          c.card.style.setProperty("--cards-opacity", (c.pop * cardsOpacity * exitOpacity).toFixed(3));
           c.card.style.setProperty("--lit", c.k.toFixed(3));
           if (c.k > most) { most = c.k; spot = c; }
         });

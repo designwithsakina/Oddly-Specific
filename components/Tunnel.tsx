@@ -12,13 +12,13 @@ const START = 5.2 + STEPS[TUNNEL_STEP];
  */
 export default function Tunnel() {
   const root = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false); // nothing is loaded until you are close
+  const [near, setNear] = useState(0); // nothing is loaded until you are close. above 0: awake, below: asleep. every waking gets a fresh canvas, because a canvas that has been let go of can never draw again
 
   useEffect(() => {
-    const wake = () => setNear(true), lite = window.matchMedia("(pointer:coarse)").matches;
+    const wake = () => setNear((n) => (n > 0 ? n : 1 - n)), sleep = () => setNear((n) => (n > 0 ? -n : n));
     const look = setInterval(() => {
-      // it is let go once you are well below it: on a phone with the cards, elsewhere in the reef
-      if (!opening.active && !tunnel.active && scroll.raw / window.innerHeight > (lite ? 26 : 29)) return setNear(false);
+      // it is let go once you are down with the cards
+      if (!opening.active && !tunnel.active && scroll.raw / window.innerHeight > 26) return sleep();
       if ((opening.active && opening.stop >= 7) || (!opening.active && scroll.raw / window.innerHeight < 24)) wake();
     }, 700);
     window.addEventListener("tunnel-wake", wake);
@@ -27,7 +27,7 @@ export default function Tunnel() {
 
   useEffect(() => {
     const el = root.current;
-    if (!near || !el) return;
+    if (near <= 0 || !el) return;
     const water = el.querySelector<HTMLCanvasElement>("#sea")!, far = Math.min(24, 10 + window.innerWidth * 0.009);
     let blurred = false, below = false, raf = 0, dead = false, api: any = null, fade = 0, out = 0, last = performance.now();
     const steps = (type: string, n: number) => window.dispatchEvent(new CustomEvent(type, { detail: n }));
@@ -52,6 +52,9 @@ export default function Tunnel() {
 
     // from the paragraph, or back from Services
     const onEnter = (e: Event) => { below = (e as CustomEvent).detail === "below"; if (below) { fade = 0.001; api?.reset(); } enter(); };
+    // the graphics card let go of it: start again with a new one
+    const lost = () => { if (!dead) { setNear((n) => (n > 0 ? -n : n)); setTimeout(() => setNear((n) => (n > 0 ? n : 1 - n)), 900); } };
+    water.addEventListener("webglcontextlost", lost);
     window.addEventListener("tunnel-enter", onEnter);
     window.addEventListener("tunnel-leave", drop);
 
@@ -100,7 +103,7 @@ export default function Tunnel() {
 
   return (
     <div ref={root} id="tunnel" data-mode="glide" style={{ opacity: 0, visibility: "hidden" }}>
-      <canvas id="sea" aria-label="A glass tunnel under the sea with round doors on both sides and animals swimming around it. Scroll or use the arrow keys to move." />
+      <canvas key={Math.abs(near)} id="sea" aria-label="A glass tunnel under the sea with round doors on both sides and animals swimming around it. Scroll or use the arrow keys to move." />
       <div id="veil" />
       <section className="panel" id="hud">
         <p className="k" id="hk" /><h2 className="hero-glow-text" id="ht" /><p className="r" id="hr" /><p className="l" id="hl" />

@@ -20,7 +20,8 @@ export default function Depths() {
   useEffect(() => {
     const A = deck.current!, B = reef.current!;
     const lite = matchMedia("(pointer:coarse)").matches, calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-    let dead = false, raf = 0, last = performance.now(), going = false, homing = 0, away = 0;
+    let dead = false, raf = 0, last = performance.now(), going = false, homing = 0, away = 0, settled = 0;
+    let up = false; // the reef has something to show
     let a: any = null, b: any = null, aBusy: Promise<any> | null = null, bBusy: Promise<any> | null = null;
     const markup = B.innerHTML; // so it can be put down and picked up again
 
@@ -38,7 +39,7 @@ export default function Depths() {
       const { designer: build } = await import("@/lib/designer/main.js");
       if (dead) return null;
       if (!B.innerHTML) B.innerHTML = markup;
-      const made = await build(B, { lite, calm, onUp: upFromReef, onHome: home, onAir: (v: boolean) => { designer.contact = v; if (designer.active) say("opening-active", true); } });
+      const made = await build(B, { lite, calm, onUp: upFromReef, onHome: home, onLost: lostReef, onAir: (v: boolean) => { designer.contact = v; if (designer.active) say("opening-active", true); } });
       await made.warm().catch((e: unknown) => console.warn(e));
       if (dead) { made.end(); return null; }
       b = made;
@@ -60,10 +61,13 @@ export default function Depths() {
       sharkBusy = false;
     };
     const dropShark = () => { shark?.end(); shark?.canvas.remove(); shark = null; passing = -1; };
-    let passedAt = 0;
-    const pass = () => { if (shark) { passing = 0; passedAt = performance.now(); } };
+    let passedAt = 0, called = 0;
+    const begin = () => { passing = 0; passedAt = performance.now(); called = 0; };
+    const pass = () => { if (shark) begin(); else called = performance.now(); };
     window.addEventListener("shark-pass", pass);
 
+    // the graphics card let go of the reef: put it away and open it once more, twice at most
+    let falls = 0; const lostReef = () => { const was = designer.active; dropReef(); up = false; if (was && ++falls < 3) { designer.active = false; setTimeout(() => toDesigner("start"), 600); } };
     const hold = (n: number) => { scroll.lenisInstance?.stop(); scroll.lenisInstance?.scrollTo((5.2 + STEPS[n]) * innerHeight, { immediate: true, force: true }); };
     const film = () => document.querySelector<HTMLVideoElement>("#shark-film video")?.currentTime || 0;
 
@@ -95,10 +99,9 @@ export default function Depths() {
       await room.at(where, film());
       up = true;
     };
-    let up = false; // the reef has something to show
     const upFromReef = () => { if (!designer.active) return; designer.active = designer.contact = false; enterCards("end"); };
     /** The mountains are coming back into view behind the clouds: the site's own opening takes it from here, and this fades off it. */
-    const home = () => { if (!designer.active || homing) return; homing = performance.now(); letGo(); going = true; say("opening-go", 0); say("opening-again"); };
+    const home = () => { if (!designer.active || homing) return; homing = performance.now(); b?.light(); letGo(); going = true; say("opening-go", 0); say("opening-again"); };
     const leave = () => { if (!cards.active && !designer.active) return; letGo(); going = true; a?.listen(false); b?.listen(false); cards.show = designer.show = 0; up = false; b?.at("start"); scroll.lenisInstance?.start(); say("opening-active", false); };
 
     const onGo = (e: Event) => { const w = (e as CustomEvent).detail; if (w === "testimonials") enterCards("start"); else toDesigner(w === "contact" ? "contact" : "start"); };
@@ -114,12 +117,14 @@ export default function Depths() {
       const s = scroll.raw / innerHeight - 5.2, still = !document.querySelector(".page-fog");
       if (s < DEEP - 0.5) going = false;
       if (s > 17 && !opening.active) loadCards();
-      if (s > 18.6 && s < 19.4 && !tunnel.active && !opening.active) loadShark();
+      if (s > 17.9 && s < 19.4 && !tunnel.active && !opening.active) loadShark(); // ready while you are still reading
       if (shark) {
         if (passing >= 0) { passing = (now - passedAt) / 1000; dark.style.visibility = "visible"; shark.draw(passing); if (passing > shark.LONG) { dark.style.visibility = "hidden"; dropShark(); } }
-        else if (s < 18 || s > 21.9) dropShark();
+        else if (called && now - called < 5000) begin(); // it was still getting ready when you left: it comes a moment later
+        else if (s < 16 || s > 21.9) dropShark();
       }
-      if (cards.active && !lite) loadReef(); // big screens have the reef waiting. phones fetch it as you leave the cards
+      settled = cards.active ? settled + dt : 0;
+      if (settled > 4 && !lite && !shark) loadReef(); // big screens have the reef waiting, once the shark has gone. phones fetch it as you leave the cards
       // the page has just arrived down here
       if (!going && !cards.active && !designer.active && !opening.active && s >= DEEP) (s < STEPS[DESIGNER_STEP] - 0.1 ? enterCards("start") : toDesigner("start"));
 
@@ -164,7 +169,7 @@ const GLOW = '<span class="hero-glow-text hero-glow-text-waterfall">';
 const CARDS_ROOM = { __html: `<section id="cards-room" class="depth-room" aria-label="Testimonials">
 <div id="view"><header><p class="eyebrow">TESTIMONIALS</p><h1>${GLOW}What The Cards Reveal</span></h1><p>Should the stars align, this could be your story too.</p><p>Proof we didn't make this up.</p></header><div id="deck"></div></div>
 <div id="stage" class="view-all" role="dialog" aria-modal="true" aria-label="Testimonial">
-<div id="big"><div class="face back"><img alt=""><b>${GLOW}</span></b></div><div class="face front"><img src="/cards/front.webp" alt="" loading="lazy"><div class="txt in"><h2>${GLOW}</span></h2><div class="stars" role="img" aria-label="Five out of five">✦✦✦✦✦</div><div class="q" tabindex="-1"><p></p></div><div class="who"></div></div></div></div>
+<div id="big"><div class="face back"><img alt=""><b>${GLOW}</span></b></div><div class="face front"><img src="/cards/front.webp" alt=""><div class="txt in"><h2>${GLOW}</span></h2><div class="stars" role="img" aria-label="Five out of five">✦✦✦✦✦</div><div class="q" tabindex="-1"><p></p></div><div class="who"></div></div></div></div>
 <p id="stood"></p>${ctl("prev", "Previous card", "M15 5l-7 7 7 7")}${ctl("next", "Next card", "M9 5l7 7-7 7")}${ctl("x", "Close", "M6 6l12 12M18 6L6 18")}</div>
 <canvas id="wake" aria-hidden="true"></canvas><canvas id="turtle" aria-hidden="true"></canvas></section>` };
 
