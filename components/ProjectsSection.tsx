@@ -126,13 +126,17 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
       }
     };
 
-    let touchStart = 0;
+    let touchStart = 0, touchX = 0, sideways: boolean | null = null;
     const handleTouchStart = (e: TouchEvent) => {
-      touchStart = e.touches[0].clientY;
+      touchStart = e.touches[0].clientY; touchX = e.touches[0].clientX;
+      sideways = (e.target as Element)?.closest?.("[data-swipe]") ? null : false;
     };
 
     const handleTouchMove = (e: TouchEvent) => {
       if (inPlace()) return;
+      // a sideways swipe over the Services cards moves the cards, not the page
+      if (sideways === null) { const dx = Math.abs(e.touches[0].clientX - touchX), dy = Math.abs(e.touches[0].clientY - touchStart); if (Math.hypot(dx, dy) > 6) sideways = dx > dy; }
+      if (sideways !== false) return;
       // 2. Block touch scrolling inputs during active snapping animation
       if (isAnimatingRef.current) {
         e.preventDefault();

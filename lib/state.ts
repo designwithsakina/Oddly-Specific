@@ -89,6 +89,9 @@ export const services = {
   ring: -1,
   /** when she was last touched: her light runs out over all six cards. */
   flash: -1e9,
+  /** how much of the cards shows, 0..1, and whether the phone's band of glass is showing them. */
+  cards: 0,
+  deck: false,
   /** which row of cards she is level with, 0 to 2. */
   row: 1,
   /** on wide screens, the places beside the cards that she visits one after the other, in pixels. */

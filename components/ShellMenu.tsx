@@ -5,15 +5,15 @@ import { opening } from "@/lib/state";
 import { PLACES, travel, whereAmI, type Place } from "@/lib/journey";
 
 /*
- * The menu is a pearl oyster, the same mother-of-pearl as the one in Know Your Designer. Closed, it floats in the corner, just open enough
- * for its pearl to shine through. Open, every flute of the shell is a page, and the pearl holds the Oddly Specific logo, which takes you home.
+ * The menu is a pearl oyster, the same mother-of-pearl as the one in Know Your Designer. It floats in the corner, shut. Press it and its front half
+ * tips down: every flute of the shell is a page, and the pearl glows with the Oddly Specific logo in it, which takes you home.
  * With a mouse the closed one can be carried anywhere and stays there. On touch it stays put.
  *
  * The pictures were drawn by one script from the numbers below, all on the same sheet, so flute and picture always agree.
  */
 const N = PLACES.length, STEP = 164 / N, RAD = Math.PI / 180;
 const SHEET = { w: 2.3, h: 1.74, x: 50, y: (1.12 / 1.74) * 100 }; // the sheet in shell lengths, and where its hinge is, in percent
-const ICON = 30; // how long the closed shell is, in pixels
+const ICON = 31, LOW = 15; // how long the closed shell is, in pixels, and how far its hinge sits below its middle
 const spotAt = (deg: number, r: number) => [SHEET.x + ((Math.sin(deg * RAD) * r) / SHEET.w) * 100, SHEET.y - ((Math.cos(deg * RAD) * r) / SHEET.h) * 100];
 const FLUTES = PLACES.map((_, i) => {
   const mid = (i - (N - 1) / 2) * STEP, a = mid - STEP / 2 - (i ? 0 : 7), b = mid + STEP / 2 + (i < N - 1 ? 0 : 7), pts = [spotAt(mid, 0.05)];
@@ -30,7 +30,7 @@ const planFor = (): Plan => {
 };
 
 export default function ShellMenu() {
-  const root = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), lid = useRef<HTMLDivElement>(null), dish = useRef<HTMLImageElement>(null), pearl = useRef<HTMLButtonElement>(null), small = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), lid = useRef<HTMLDivElement>(null), dish = useRef<HTMLImageElement>(null), pearl = useRef<HTMLButtonElement>(null), front = useRef<HTMLImageElement>(null), small = useRef<HTMLDivElement>(null);
   const hinge = useRef<HTMLButtonElement>(null);
   const spot = useRef({ x: 0, y: 0 });
   const drag = useRef<{ dx: number; dy: number; x0: number; y0: number; far: boolean } | null>(null);
@@ -45,13 +45,16 @@ export default function ShellMenu() {
 
   /** Everything that moves, from one number. 0: closed in the corner. 1: open. */
   const draw = useCallback((o: number) => {
-    const p = now.current, s = spot.current, go = ss(0, 0.72, o), k = ICON / p.R, size = Math.exp(mix(Math.log(k), 0, go)), x = mix(s.x, p.x, go), y = mix(s.y + 8, p.y, go), turn = p.side ? -90 * ss(0.05, 0.7, o) : 0;
+    const p = now.current, s = spot.current, go = ss(0, 0.72, o), k = ICON / p.R, size = Math.exp(mix(Math.log(k), 0, go)), x = mix(s.x, p.x, go), y = mix(s.y + LOW, p.y, go), turn = p.side ? -90 * ss(0.05, 0.7, o) : 0;
     const spring = o >= 1 ? 1 : 1 + 0.07 * Math.sin(ss(0.55, 1, o) * Math.PI) * (1 - ss(0.9, 1, o)), big = ss(0.02, 0.2, o);
     if (body.current) { body.current.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${turn.toFixed(2)}deg) scale(${size.toFixed(4)})`; body.current.style.opacity = big.toFixed(3); body.current.style.visibility = o > 0.02 ? "visible" : "hidden"; }
     if (small.current) { small.current.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${turn.toFixed(2)}deg) scale(${(size / k).toFixed(4)})`; small.current.style.opacity = (1 - ss(0.08, 0.26, o)).toFixed(3); small.current.style.visibility = o < 0.27 ? "visible" : "hidden"; }
-    if (lid.current) lid.current.style.transform = `scaleY(${(mix(0.7, 1, ss(0.18, 0.78, o)) * spring).toFixed(4)})`;
-    if (dish.current) { dish.current.style.transform = `scaleY(${mix(0.8, 1, ss(0.2, 0.8, o)).toFixed(4)})`; dish.current.style.opacity = p.side ? (1 - ss(0.3, 0.7, o)).toFixed(3) : "1"; }
-    if (pearl.current) { pearl.current.style.transform = `translate(-50%,-50%) rotate(${-turn}deg) scale(${mix(0.42, 1, ss(0.3, 0.92, o)).toFixed(4)})`; pearl.current.style.setProperty("--logo", ss(0.62, 0.98, o).toFixed(3)); pearl.current.style.setProperty("--moon", (1 - ss(0.35, 0.8, o)).toFixed(3)); }
+    if (lid.current) lid.current.style.transform = `scaleY(${spring.toFixed(4)})`;
+    // the front half tips forward: first you see its back, getting flatter, and once it is past level you look into it
+    const tip = Math.cos(ss(0.12, 0.74, o) * 2.02) / -Math.cos(2.02), gone = p.side ? 1 - ss(0.42, 0.72, o) : 1;
+    if (front.current) { front.current.style.transform = `scaleY(${Math.max(0, tip * 0.434).toFixed(4)})`; front.current.style.visibility = tip > 0 ? "inherit" : "hidden"; }
+    if (dish.current) { dish.current.style.transform = `scaleY(${Math.max(0, -tip).toFixed(4)})`; dish.current.style.opacity = gone.toFixed(3); }
+    if (pearl.current) { pearl.current.style.transform = `translate(-50%,${(-50 - 27 * (1 - ss(0.34, 0.6, o))).toFixed(1)}%) rotate(${-turn}deg) scale(${mix(0.42, 1, ss(0.34, 0.92, o)).toFixed(4)})`; pearl.current.style.setProperty("--logo", ss(0.62, 0.98, o).toFixed(3)); pearl.current.style.setProperty("--shine", ss(0.36, 1, o).toFixed(3)); }
     root.current?.toggleAttribute("data-in", o > 0.62);
   }, []);
   const run = useCallback((to: number) => {
@@ -143,11 +146,9 @@ export default function ShellMenu() {
       <div ref={root} className="shell-menu" data-open={open || undefined} data-side={side || undefined} style={{ opacity: placed ? 1 : 0, ["--r" as string]: `${R}px` }}>
         <div ref={small} className="shell-small" aria-hidden>
           <div className="shell-bob">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/shell/small-dish.webp" alt="" draggable={false} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="shell-small-lid" src="/shell/small-top.webp" alt="" draggable={false} />
             <i />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/shell/small-shut.webp" alt="" draggable={false} />
           </div>
         </div>
         <div ref={body} className="shell-body" style={{ visibility: "hidden", opacity: 0 }}>
@@ -182,12 +183,14 @@ export default function ShellMenu() {
             })}
           </nav>
           <button ref={pearl} type="button" className="shell-pearl" aria-label="Oddly Specific, back to the start" tabIndex={open ? 0 : -1} aria-hidden={!open} onClick={() => open && go("home")}>
+            <b />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {seen && <img className="shell-pearl-skin" src="/shell/pearl.webp" alt="" draggable={false} />}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {seen && <img className="shell-pearl-logo" src="/shell/logo.webp" alt="" draggable={false} />}
-            <i />
           </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {seen && <img ref={front} className="shell-sheet" src="/shell/shut.webp" alt="" draggable={false} />}
         </div>
         <button ref={hinge} type="button" className="shell-hinge" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}
           onPointerEnter={() => setSeen(true)} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}

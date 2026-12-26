@@ -713,17 +713,15 @@ html.lenis body {
 .shell-menu { position: fixed; z-index: 130; left: 0; top: 0; width: 0; height: 0; --x: 0px; --y: 0px; --lean: 0deg; transition: opacity 0.8s 0.3s; }
 .splash-active .shell-menu { opacity: 0 !important; pointer-events: none; visibility: hidden; }
 .shell-menu img { display: block; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-/* closed: 2.5 shell lengths wide, its hinge a little below the middle */
+/* closed: shut tight, with the pearl's light just finding its way out */
 .shell-small { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
-.shell-bob { position: absolute; width: 0; height: 0; transform: rotate(var(--lean)); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); animation: shell-float 5.5s ease-in-out infinite; }
+.shell-bob { position: absolute; width: 0; height: 0; transform: rotate(var(--lean)); transform-origin: 0 -15px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); animation: shell-float 5.5s ease-in-out infinite; }
 .shell-menu.carried .shell-bob { animation: none; }
 @keyframes shell-float { 0%, 100% { translate: 0 1.5px; } 50% { translate: 0 -4px; } }
-.shell-bob img { position: absolute; left: -37.5px; top: -42.6px; width: 75px; height: 75px; }
-.shell-small-lid { transform-origin: 50% 56.8%; transform: scaleY(0.80); transition: transform 0.6s cubic-bezier(0.34, 1.5, 0.64, 1); }
-.shell-bob i, .shell-pearl i { position: absolute; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff 0 12%, #eaf6ff 34%, #bcdcff 66%, #9fa6ec); }
-.shell-bob i { left: -6.5px; top: -7px; width: 13px; height: 13px; box-shadow: 0 0 9px rgba(200, 235, 255, 0.95), 0 0 20px rgba(110, 205, 255, 0.55); animation: shell-breathe 4.2s ease-in-out infinite; }
-@keyframes shell-breathe { 50% { box-shadow: 0 0 13px rgba(225, 244, 255, 1), 0 0 30px rgba(110, 205, 255, 0.85); } }
-@media (hover: hover) and (pointer: fine) { .shell-menu:not([data-open]):hover .shell-small-lid { transform: scaleY(1.04); } }
+.shell-bob img { position: absolute; left: -38.75px; top: -50.2px; width: 77.5px; height: 77.5px; transform-origin: 50% 64.8%; transition: transform 0.6s cubic-bezier(0.34, 1.5, 0.64, 1); }
+.shell-bob i { position: absolute; left: -46px; top: -62px; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 240, 222, 0.5) 0 18%, rgba(186, 224, 255, 0.3) 42%, rgba(130, 205, 255, 0.1) 58%, rgba(130, 205, 255, 0) 70%); animation: shell-breathe 5.7s ease-in-out infinite; }
+@keyframes shell-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@media (hover: hover) and (pointer: fine) { .shell-menu:not([data-open]):hover .shell-bob img { transform: scale(1.09); } }
 /* open: one sheet, 2.3 by 1.74 shell lengths, hung from its hinge */
 .shell-body { position: absolute; width: calc(var(--r) * 2.3); height: calc(var(--r) * 1.74); left: calc(var(--r) * -1.15); top: calc(var(--r) * -1.12); transform-origin: 50% 64.368%; will-change: transform; pointer-events: none; }
 .shell-sheet { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 50% 64.368%; pointer-events: none; }
@@ -742,12 +740,15 @@ html.lenis body {
 .shell-menu[data-side] .shell-name { width: max-content; text-align: left; transform-origin: 0 0; font-size: clamp(0.95rem, calc(var(--r) * 0.062), 1.3rem); }
 .shell-menu[data-side] .shell-name span { transform: translateX(-14px); }
 /* the pearl, with the logo in it. While the shell is closed it is the small white light in the corner */
-.shell-pearl { position: absolute; left: 50%; top: 66%; width: calc(var(--r) * 0.54); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: none; cursor: pointer; --logo: 0; --moon: 1; -webkit-tap-highlight-color: transparent; }
+.shell-pearl { position: absolute; left: 50%; top: 66%; width: calc(var(--r) * 0.54); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: none; cursor: pointer; --logo: 0; --shine: 0; -webkit-tap-highlight-color: transparent; }
 .shell-menu[data-side] .shell-pearl { top: 64.368%; width: calc(var(--r) * 0.45); }
 .shell-menu[data-open] .shell-pearl { pointer-events: auto; }
 .shell-pearl-skin { position: absolute; left: -17.5%; top: -17.5%; width: 135%; height: 135%; transition: filter 0.5s; }
 .shell-pearl-logo { position: absolute; left: 12%; top: 50%; width: 76%; height: auto; transform: translateY(-50%); opacity: var(--logo); }
-.shell-pearl i { inset: 4%; opacity: var(--moon); box-shadow: 0 0 60px rgba(180, 230, 255, 0.9); }
+/* its glow: warm against the pearl, cool further out, breathing slowly. The same light as the pearl in Know Your Designer */
+.shell-pearl b { position: absolute; inset: -78%; border-radius: 50%; opacity: var(--shine); pointer-events: none; }
+.shell-pearl b::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle closest-side, rgba(255, 243, 230, 0.92) 0 38%, rgba(255, 239, 224, 0.74) 41%, rgba(240, 232, 234, 0.48) 46%, rgba(210, 226, 246, 0.32) 54%, rgba(166, 216, 255, 0.18) 66%, rgba(146, 210, 255, 0.07) 82%, rgba(146, 210, 255, 0) 100%); animation: pearl-breathe 5.7s ease-in-out infinite; }
+@keyframes pearl-breathe { 0%, 100% { opacity: 0.72; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.06); } }
 .shell-pearl:hover .shell-pearl-skin { filter: drop-shadow(0 0 16px rgba(190, 232, 255, 0.75)); }
 .shell-pearl:focus-visible { outline: 1.5px solid rgba(220, 245, 255, 0.95); outline-offset: 4px; }
 /* what you press: the closed shell, and its cross while it is open */
@@ -760,7 +761,7 @@ html.lenis body {
 .shell-dim { position: fixed; inset: 0; z-index: 129; background: radial-gradient(circle at 50% 50%, rgba(4, 12, 40, 0.84), rgba(2, 6, 20, 0.92)); opacity: 0; visibility: hidden; transition: opacity 0.55s, visibility 0s 0.55s; }
 .shell-dim[data-open] { opacity: 1; visibility: visible; transition-delay: 0s; }
 @media (pointer: coarse) { .shell-hinge { cursor: pointer; } }
-@media (prefers-reduced-motion: reduce) { .shell-bob, .shell-bob i, .shell-flute { animation: none !important; } .shell-name span { transition-duration: 0.01s !important; } }
+@media (prefers-reduced-motion: reduce) { .shell-bob, .shell-bob i, .shell-pearl b::before, .shell-flute { animation: none !important; } .shell-name span { transition-duration: 0.01s !important; } }
 
 
 /* ---- the aquarium tunnel (components/Tunnel.tsx), the styles of its own page kept inside its element ---- */
@@ -838,7 +839,11 @@ html.lenis body {
 .services-card-name { position: absolute; left: 20px; top: 50%; width: min-content; text-align: left; opacity: calc(0.45 * var(--pop) + 0.55 * var(--lit)); transform: translateY(-50%); }
 .services-card-title { font-size: 0.84rem; letter-spacing: 0.025em; line-height: 1.28; margin-bottom: 0; }
 
-/* ---- Services on a phone: the six cards fit side by side under the jellyfish, and open with a tap ---- */
+/* ---- Services on a phone: one endless band of glass (components/ServicesCarousel.tsx) ---- */
+.services-band { position: fixed; z-index: 48; left: 0; right: 0; top: 59%; height: min(114vw, 58vh, 480px); transform: translateY(-50%); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
+@media (min-width: 701px) { .services-band { display: none; } }
+
+/* ---- without graphics, the six cards fit side by side under the jellyfish, and open with a tap ---- */
 @media (hover: none) { .by-mouse { display: none !important; } }
 @media (max-width: 700px) {
   .services-cards { padding: 17vh 5vw 0; }

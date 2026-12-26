@@ -4,6 +4,17 @@ import Clip from "@/components/Clip";
 import { useEffect, useRef, useState } from "react";
 import { scroll, pointer, damp, services, smoothstep } from "@/lib/state";
 import ServicesSea from "./ServicesSea";
+import ServicesCarousel from "./ServicesCarousel";
+
+/** What we do. The six cards on a big screen and the band of glass on a phone both read from here. */
+const CARDS = [
+  { name: "Brand Identity", line: "For ideas looking for a personality." },
+  { name: "Websites", line: "For ideas that deserve a world of their own." },
+  { name: "Interactive Pitch\u00a0Decks", line: "For ideas that need believers." },
+  { name: "Art Direction", line: "For ideas that are easier to show than explain." },
+  { name: "Packaging", line: "For ideas people can hold." },
+  { name: "Creative Systems", line: "For ideas that need the pieces to connect." },
+];
 
 interface ServicesSectionProps {
   isServicesRoute?: boolean;
@@ -406,7 +417,8 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       if (cardsContainerRef.current) {
         const finalCardsOpacity = cardsOpacity * exitOpacity;
         cardsContainerRef.current.style.transform = `translate3d(0, ${cardsTranslateY}px, 0)`;
-        cardsContainerRef.current.style.display = finalCardsOpacity > 0.005 ? "flex" : "none";
+        cardsContainerRef.current.style.display = finalCardsOpacity > 0.005 && !services.deck ? "flex" : "none"; // on a phone the band of glass takes their place
+        services.cards = finalCardsOpacity;
         cardsContainerRef.current.style.setProperty("--cards-opacity", String(finalCardsOpacity));
       }
 
@@ -415,7 +427,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       const cards = cardsContainerRef.current, showing = cardsOpacity * exitOpacity > 0.02;
       if (!showing && shown.current) { shown.current = 0; lit.current.forEach((c) => { c.here = c.bright = false; c.pop = c.k = c.own = c.wave = 0; c.card.style.setProperty("--pop", "0"); c.card.style.opacity = "0"; c.card.style.setProperty("--cards-opacity", "0"); }); }
       if (showing && cardsOpacity > 0.98 && !shown.current) { shown.current = now; measured.current = 0; } // the words have gone and it is dark: now she sets off
-      if (cards && showing && shown.current) {
+      if (cards && showing && shown.current && !services.deck) {
         const h = window.innerHeight, w = window.innerWidth, L = lit.current;
         if (now - measured.current > 1000) {
           measured.current = now;
@@ -597,21 +609,21 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         {/* Left Column - Shifted 2px closer to the center */}
         <div className="flex flex-col gap-[4vh] items-start pointer-events-auto translate-x-[2px]">
           <ServiceCard
-            header="Brand Identity"
-            description="For ideas looking for a personality."
+            header={CARDS[0].name}
+            description={CARDS[0].line}
             onOpen={onOpen}
             delayIndex={0}
           />
           <ServiceCard
-            header="Websites"
-            description="For ideas that deserve a world of their own."
+            header={CARDS[1].name}
+            description={CARDS[1].line}
             className="translate-x-[-35px]"
             onOpen={onOpen}
             delayIndex={1}
           />
           <ServiceCard
-            header={"Interactive Pitch\u00a0Decks"}
-            description="For ideas that need believers."
+            header={CARDS[2].name}
+            description={CARDS[2].line}
             onOpen={onOpen}
             delayIndex={2}
           />
@@ -620,26 +632,28 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         {/* Right Column - Shifted 2px closer to the center */}
         <div className="flex flex-col gap-[4vh] items-end pointer-events-auto -translate-x-[2px]">
           <ServiceCard
-            header="Art Direction"
-            description="For ideas that are easier to show than explain."
+            header={CARDS[3].name}
+            description={CARDS[3].line}
             onOpen={onOpen}
             delayIndex={3}
           />
           <ServiceCard
-            header="Packaging"
-            description="For ideas people can hold."
+            header={CARDS[4].name}
+            description={CARDS[4].line}
             className="translate-x-[35px]"
             onOpen={onOpen}
             delayIndex={4}
           />
           <ServiceCard
-            header="Creative Systems"
-            description="For ideas that need the pieces to connect."
+            header={CARDS[5].name}
+            description={CARDS[5].line}
             onOpen={onOpen}
             delayIndex={5}
           />
         </div>
       </div>
+
+      <ServicesCarousel cards={CARDS} />
 
       {/* Bottom Shimmer Narrative Text */}
       <div
