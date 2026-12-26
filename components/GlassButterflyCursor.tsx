@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { scroll, perFrame } from "@/lib/state";
+import { opening, perFrame } from "@/lib/state";
 
 interface Particle {
   x: number;
@@ -87,15 +87,11 @@ export default function GlassButterflyCursor() {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
 
-      const vh = window.innerHeight;
-      const rawScroll = scroll.raw;
-
-      // Show the butterfly and custom cursor when we scroll down into the Morph/About section
-      // Transition starts at 2.0vh (200vh) and is fully active by 2.2vh (220vh)
-      // Never activate while the splash screen is active or on Section 3 (past 5.2vh)
+      // The butterfly lives over the water: it arrives with the waterfall and leaves when the work section comes up
       const isSplashActive = document.documentElement.classList.contains("splash-active");
-      const isActive = !isSplashActive && rawScroll > 2.0 * vh && rawScroll < 5.2 * vh;
-      const opacity = isActive ? Math.min(1.0, Math.max(0.0, (rawScroll - 2.0 * vh) / (0.2 * vh))) : 0;
+      const isActive = !isSplashActive && opening.about > 0.01;
+      const opacity = isActive ? opening.about : 0;
+      canvas.style.display = isActive ? "" : "none";
 
       // Add or remove body class to hide standard cursor only on transition states
       if (isActive) {

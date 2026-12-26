@@ -2,7 +2,7 @@
 
 import Clip from "@/components/Clip";
 import { useEffect, useRef, useState } from "react";
-import { scroll, pointer, smoothstep, clamp01 } from "@/lib/state";
+import { opening, scroll, pointer, smoothstep, clamp01 } from "@/lib/state";
 
 const PROJECTS = [
   {
@@ -287,6 +287,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
     };
 
     const handleWheel = (e: WheelEvent) => {
+      if (opening.active) return; // home and about have their own steps
       // 1. If currently animating, block ALL wheel inputs within/near the snap range to prevent scroll bleed/cancellation
       if (isAnimatingRef.current) {
         e.preventDefault();
@@ -325,6 +326,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
     };
 
     const handleTouchMove = (e: TouchEvent) => {
+      if (opening.active) return;
       // 2. Block touch scrolling inputs during active snapping animation
       if (isAnimatingRef.current) {
         e.preventDefault();
@@ -362,6 +364,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (opening.active) return;
       // 3. Block keyboard scroll keys (arrow keys, spacebar, page keys) during active snap animation
       if (isAnimatingRef.current) {
         const keys = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "];
@@ -394,6 +397,9 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
         }
       }
     };
+
+    const handleOpeningDone = () => triggerStepTransition(1);
+    window.addEventListener("opening-done", handleOpeningDone);
 
     if (typeof window !== "undefined") {
       window.addEventListener("wheel", handleWheel, { capture: true, passive: false });
@@ -654,6 +660,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       if (typeof window !== "undefined") {
         window.removeEventListener("work-project-hover", handleHover);
+        window.removeEventListener("opening-done", handleOpeningDone);
         window.removeEventListener("wheel", handleWheel, { capture: true });
         window.removeEventListener("touchstart", handleTouchStart, { capture: true });
         window.removeEventListener("touchmove", handleTouchMove, { capture: true });

@@ -5,6 +5,8 @@
 let initialHero = 0;
 let initialSection2 = 0;
 let initialRaw = 0;
+let opens = false;
+let openAt = 0;
 
 if (typeof window !== "undefined") {
   const path = window.location.pathname;
@@ -26,8 +28,13 @@ if (typeof window !== "undefined") {
     initialSection2 = 1.0;
     initialRaw = window.innerHeight * 5.6;
   } else if (isAbout) {
+    opens = true;
+    openAt = Math.max(6, Number(sessionStorage.getItem("openingStop")) || 6);
     initialHero = 1.0;
-    initialRaw = window.innerHeight * 2.2;
+    initialRaw = window.innerHeight * 5.2;
+  } else {
+    opens = true;
+    initialRaw = window.innerHeight * 5.2;
   }
 }
 
@@ -46,6 +53,17 @@ export const scroll = {
   raw: initialRaw,
   /** global Lenis instance. */
   lenisInstance: null as any,
+};
+
+/** The opening (home + about) plays in place while the page waits at 5.2vh. See lib/opening/play.js. */
+export const opening = {
+  active: opens,
+  /** which stop it rests on, 0 (mountains) to 8 (last line at the waterfall). */
+  stop: openAt,
+  /** 0..1, how much the waterfall scene and its butterfly are here. */
+  about: 0,
+  /** 0..1, how far the work section has covered it. */
+  gone: 0,
 };
 
 export const pointer = {

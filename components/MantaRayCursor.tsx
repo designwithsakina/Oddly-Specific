@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { scroll, perFrame } from "@/lib/state";
+import { opening, scroll, perFrame } from "@/lib/state";
 
 interface Particle {
   x: number;
@@ -108,7 +108,7 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
       const isPastWork = rawScroll >= transitionEnd || (typeof window !== "undefined" && (window.location.pathname === "/services" || window.location.pathname === "/testimonials"));
       const isBeforeWork = rawScroll < section3Start && (typeof window !== "undefined" && window.location.pathname !== "/work");
       
-      const isActive = !isSplashActive && !isPastWork && !isBeforeWork && ((rawScroll >= section3Start && rawScroll < transitionEnd) || isWorkRoute);
+      const isActive = !isSplashActive && !opening.active && !isPastWork && !isBeforeWork && ((rawScroll >= section3Start && rawScroll < transitionEnd) || isWorkRoute);
       const opacity = isActive ? cursorFade : 0.0; // Dissolves opacity during transition
 
       // Hide default browser cursor only on transition states

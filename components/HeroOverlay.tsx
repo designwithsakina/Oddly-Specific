@@ -37,14 +37,15 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
         const textFade = 1 - smoothstep(0.04, 0.4, scroll.hero);
         root.current.style.opacity = String(textFade);
         root.current.style.transform = `translateY(${-scroll.hero * 50}px)`;
-        root.current.style.pointerEvents = textFade < 0.1 ? "none" : "auto";
+        root.current.style.visibility = textFade > 0.01 ? "visible" : "hidden";
       }
       
       // Blur fades out AFTER the text is fully dissolved, 
-      // exactly as the Logo starts coming up (0.4 to 0.58)
+      // exactly as the Logo starts coming up (0.38 to 0.76)
       if (blurOverlay.current) {
-        const blurFade = 1 - smoothstep(0.4, 0.58, scroll.hero);
+        const blurFade = 1 - smoothstep(0.38, 0.76, scroll.hero);
         blurOverlay.current.style.opacity = String(blurFade);
+        blurOverlay.current.style.display = blurFade > 0.004 ? "" : "none";
       }
 
       // Animate the SVG liquid filter base frequency for fluid organic motion

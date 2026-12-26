@@ -864,3 +864,26 @@ html.lenis body {
 
 
 
+
+
+/* ---- the opening: home and about (components/Opening.tsx) ---- */
+.opening-stage { opacity: 0; will-change: transform, opacity; }
+.opening-stage[data-still] { background: #060b1e center / cover no-repeat; }
+.opening-stage[data-still][data-at="a"] { background-image: url("/opening/valley-m.webp"); }
+.opening-stage[data-still][data-at="b"] { background-image: radial-gradient(circle at 50% 55%, #2350a8, #0b1740 55%, #060b1e); }
+.opening-stage[data-still][data-at="c"] { background-image: url("/opening/pool.jpg"); }
+.opening-wait { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none; font-family: var(--font-sans); font-size: 0.62rem; letter-spacing: 0.38em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+.opening-line { position: fixed; inset: 0; z-index: 30; display: grid; justify-items: center; padding: 0 6vw; text-align: center; pointer-events: none; visibility: hidden; opacity: 0; }
+.opening-heading { max-width: 21em; text-wrap: balance; line-height: 1.25; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.15)) drop-shadow(0 2px 4px rgba(6, 18, 56, 0.4)) drop-shadow(0 6px 12px rgba(6, 18, 56, 0.4)) drop-shadow(0 12px 24px rgba(6, 18, 56, 0.4)); }
+.opening-line::before { content: ""; position: absolute; z-index: -1; left: 50%; transform: translateX(-50%); }
+.opening-stairs { align-content: start; padding-top: 55vh; }
+.opening-stairs::before { top: 36vh; width: min(96vw, 1000px); height: 52vh; background: radial-gradient(closest-side, rgba(4, 8, 22, 0.8), rgba(4, 8, 22, 0.52) 45%, transparent); }
+.opening-water { align-content: center; padding-bottom: 15vh; }
+.opening-water::before { top: 19vh; width: min(96vw, 1040px); height: 47vh; background: radial-gradient(closest-side, rgba(5, 9, 24, 0.74), rgba(5, 9, 24, 0.46) 45%, transparent); }
+@media (max-width: 700px) { .opening-stairs { padding-top: 54vh; } .opening-water { padding-bottom: 18vh; } }
+
+/* ---- the logo in the corner, from the water onwards ---- */
+.corner-logo { position: fixed; z-index: 90; top: clamp(16px, 3vh, 30px); left: clamp(16px, 2.4vw, 32px); padding: 0; border: 0; background: none; cursor: pointer; }
+.corner-logo img { display: block; width: clamp(84px, 7.4vw, 118px); height: auto; filter: drop-shadow(0 4px 14px rgba(3, 3, 15, 0.7)); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s; }
+.corner-logo:hover img { transform: scale(1.06); filter: drop-shadow(0 4px 14px rgba(3, 3, 15, 0.7)) drop-shadow(0 0 18px rgba(180, 80, 255, 0.35)); }
+.corner-logo:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.6); outline-offset: 8px; border-radius: 6px; }

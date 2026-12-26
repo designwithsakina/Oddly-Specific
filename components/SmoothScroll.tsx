@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { scroll, pointer, clamp01, HERO_SCROLL_VH } from "@/lib/state";
+import { opening, scroll, pointer, clamp01, HERO_SCROLL_VH } from "@/lib/state";
 
 /**
  * Wraps the app in Lenis smooth scrolling and feeds two global signals into
@@ -28,7 +28,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     if (typeof window !== "undefined") {
       window.history.scrollRestoration = "manual";
       if (!wasScrolled && !wasWorkScrolled && !wasServicesScrolled && !wasTestimonialsScrolled) {
-        window.scrollTo(0, 0);
+        window.scrollTo(0, window.innerHeight * 5.2); // the opening plays while the page waits here
       }
     }
 
@@ -60,18 +60,15 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       const vh = window.innerHeight;
       const targetPos = savedPos > 0 ? savedPos : vh * 5.6;
       lenis.scrollTo(targetPos, { immediate: true });
-    } else if (wasScrolled) {
-      const savedPos = parseFloat(sessionStorage.getItem("scrollPosition") || "0");
-      const vh = window.innerHeight;
-      const targetPos = savedPos > 0 ? savedPos : vh * HERO_SCROLL_VH;
-      lenis.scrollTo(targetPos, { immediate: true });
+    } else {
+      lenis.scrollTo(window.innerHeight * 5.2, { immediate: true, force: true });
     }
 
     const onScroll = () => {
       scroll.raw = lenis.scroll;
       const vh = window.innerHeight;
       const span = vh * HERO_SCROLL_VH;
-      scroll.hero = clamp01(lenis.scroll / span);
+      if (!opening.active) scroll.hero = 1; // while the opening plays, it sets this itself
       
       // section 2 starts at `span` (2.2vh) and lasts for 3.0vh (300vh)
       const section2Start = span;
@@ -96,7 +93,8 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       // Save scroll state and position in sessionStorage to detect refresh on scrolled sections
       // Also update the browser URL dynamically as the user scrolls between sections.
       if (typeof window !== "undefined") {
-        if (lenis.scroll >= section5Start) {
+        const where = opening.active ? (opening.stop >= 6 ? section2Start : 0) : lenis.scroll;
+        if (where >= section5Start) {
           sessionStorage.setItem("wasTestimonialsScrolled", "true");
           sessionStorage.setItem("testimonialsScrollPosition", String(lenis.scroll));
           sessionStorage.setItem("wasServicesScrolled", "false");
@@ -106,7 +104,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
             window.history.replaceState(null, "", "/testimonials");
             window.dispatchEvent(new CustomEvent("section-changed", { detail: "testimonials" }));
           }
-        } else if (lenis.scroll >= section4Start) {
+        } else if (where >= section4Start) {
           sessionStorage.setItem("wasServicesScrolled", "true");
           sessionStorage.setItem("servicesScrollPosition", String(lenis.scroll));
           sessionStorage.setItem("wasTestimonialsScrolled", "false");
@@ -116,7 +114,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
             window.history.replaceState(null, "", "/services");
             window.dispatchEvent(new CustomEvent("section-changed", { detail: "services" }));
           }
-        } else if (lenis.scroll >= section3Start) {
+        } else if (where >= section3Start) {
           sessionStorage.setItem("wasWorkScrolled", "true");
           sessionStorage.setItem("workScrollPosition", String(lenis.scroll));
           sessionStorage.setItem("wasTestimonialsScrolled", "false");
@@ -126,9 +124,9 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
             window.history.replaceState(null, "", "/work");
             window.dispatchEvent(new CustomEvent("section-changed", { detail: "work" }));
           }
-        } else if (lenis.scroll >= section2Start) {
+        } else if (where >= section2Start) {
           sessionStorage.setItem("wasScrolled", "true");
-          sessionStorage.setItem("scrollPosition", String(lenis.scroll));
+          sessionStorage.setItem("openingStop", String(opening.stop));
           sessionStorage.setItem("wasWorkScrolled", "false");
           sessionStorage.setItem("wasServicesScrolled", "false");
           sessionStorage.setItem("wasTestimonialsScrolled", "false");
@@ -153,12 +151,13 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       }
     };
     lenis.on("scroll", onScroll);
+    window.addEventListener("opening-active", onScroll);
     onScroll();
 
     let raf = 0;
     let isSplashStopped = false;
     const loop = (time: number) => {
-      const isSplash = document.documentElement.classList.contains("splash-active");
+      const isSplash = document.documentElement.classList.contains("splash-active") || opening.active;
       if (isSplash) {
         if (!isSplashStopped) {
           lenis.stop();
@@ -184,6 +183,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("opening-active", onScroll);
       lenis.destroy();
     };
   }, []);
