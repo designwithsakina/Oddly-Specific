@@ -5,6 +5,8 @@ import dynamic from "next/dynamic";
 import SmoothScroll from "@/components/SmoothScroll";
 import HeroOverlay from "@/components/HeroOverlay";
 import SmokeyCursor from "@/components/SmokeyCursor";
+import Tunnel from "@/components/Tunnel";
+import ShellMenu from "@/components/ShellMenu";
 import CornerLogo from "@/components/CornerLogo";
 import ProjectsSection from "@/components/ProjectsSection";
 import ServicesSection from "@/components/ServicesSection";
@@ -113,6 +115,7 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
         {webglSupported && <ServicesExperience />}
         <HeroOverlay isAboutRoute={isAboutRoute || isWorkRoute || isServicesRoute || isTestimonialsRoute} />
         {openingStart !== undefined && <Opening start={openingStart} />}
+        {webglSupported && <Tunnel />}
         <CornerLogo />
         <ProjectsSection isWorkRoute={isWorkRoute} setVideo1={setVideo1} setVideo2={setVideo2} />
         <ServicesSection isServicesRoute={isServicesRoute} />
@@ -121,6 +124,7 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
         {hasMouse && <MantaRayCursor isWorkRoute={isWorkRoute} />}
         {hasMouse && <SparkleCursor isServicesRoute={isServicesRoute} />}
         {!showSplash && <SoundToggle />}
+        <ShellMenu />
 
         <main className="relative z-40">
           {/* the scroll length of the page. The first 5.2 screens belong to the opening, which plays in place */}

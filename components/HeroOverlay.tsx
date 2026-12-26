@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { scroll, smoothstep } from "@/lib/state";
+import { opening, scroll, smoothstep } from "@/lib/state";
 
 /**
  * Centred typographic layer over the 3D stage. Editorial serif headline with an
@@ -19,8 +19,7 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const items = reveal.current?.querySelectorAll<HTMLElement>("[data-reveal]") ?? [];
 
-    if (!reduce) {
-      gsap.set(items, { yPercent: 130, opacity: 0 });
+    const rise = () => {
       gsap.to(items, {
         yPercent: 0,
         opacity: 1,
@@ -29,12 +28,19 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
         stagger: 0.1,
         delay: 0.4,
       });
+    };
+    const veiled = opening.reveal < 1; // the lines rise once the clouds have parted, not behind the splash
+    const onReveal = () => setTimeout(rise, 500);
+    if (!reduce) {
+      gsap.set(items, { yPercent: 130, opacity: 0 });
+      if (veiled) window.addEventListener("opening-reveal", onReveal, { once: true });
+      else rise();
     }
 
     let raf = 0;
     const tick = () => {
       if (root.current) {
-        const textFade = 1 - smoothstep(0.04, 0.4, scroll.hero);
+        const textFade = (1 - smoothstep(0.04, 0.4, scroll.hero)) * smoothstep(0.4, 1, opening.reveal);
         root.current.style.opacity = String(textFade);
         root.current.style.transform = `translateY(${-scroll.hero * 50}px)`;
         root.current.style.visibility = textFade > 0.01 ? "visible" : "hidden";
@@ -43,7 +49,7 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
       // Blur fades out AFTER the text is fully dissolved, 
       // exactly as the Logo starts coming up (0.38 to 0.76)
       if (blurOverlay.current) {
-        const blurFade = 1 - smoothstep(0.38, 0.76, scroll.hero);
+        const blurFade = (1 - smoothstep(0.38, 0.76, scroll.hero)) * smoothstep(0.35, 1, opening.reveal);
         blurOverlay.current.style.opacity = String(blurFade);
         blurOverlay.current.style.display = blurFade > 0.004 ? "" : "none";
       }
@@ -60,7 +66,10 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("opening-reveal", onReveal);
+    };
   }, []);
 
   return (
@@ -88,7 +97,7 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
           Oddly&nbsp;Specific
         </span>
         <span 
-          className="hidden font-sans text-[0.62rem] uppercase tracking-[0.34em] text-white/55 sm:block"
+          className="mr-[72px] hidden font-sans text-[0.62rem] uppercase tracking-[0.34em] text-white/55 sm:block"
           style={{ textShadow: "0 4px 10px rgba(3, 3, 15, 0.8)" }}
         >
           Boutique&nbsp;Creative&nbsp;Studio

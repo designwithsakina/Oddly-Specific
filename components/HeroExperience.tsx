@@ -5,8 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import * as THREE from "three";
 import { PHONE } from "@/lib/media";
 import CameraRig from "./three/CameraRig";
-import { opening } from "@/lib/state";
-import WorkSpiral from "./three/WorkSpiral";
+import { opening, tunnel } from "@/lib/state";
 import UnderwaterRipple from "./three/UnderwaterRipple";
 
 interface HeroExperienceProps {
@@ -21,7 +20,7 @@ interface HeroExperienceProps {
 export default function HeroExperience({ video1, video2 }: HeroExperienceProps) {
   const [resting, setResting] = useState(opening.active);
   useEffect(() => {
-    const on = (e: Event) => setResting((e as CustomEvent).detail && opening.stop < 7);
+    const on = (e: Event) => setResting((e as CustomEvent).detail && (tunnel.active || opening.stop < 7));
     window.addEventListener("opening-active", on);
     return () => window.removeEventListener("opening-active", on);
   }, []);
@@ -45,10 +44,6 @@ export default function HeroExperience({ video1, video2 }: HeroExperienceProps) 
           }}
         >
           <ambientLight intensity={0.5} color="#5a6bdc" />
-
-          <Suspense fallback={null}>
-            <WorkSpiral />
-          </Suspense>
 
           <Suspense fallback={null}>
             <UnderwaterRipple video1={video1} video2={video2} activeThreshold={3.0 / 17.0} />

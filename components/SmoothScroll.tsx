@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { opening, scroll, pointer, clamp01, HERO_SCROLL_VH } from "@/lib/state";
+import { opening, tunnel, scroll, pointer, clamp01, HERO_SCROLL_VH } from "@/lib/state";
 
 /**
  * Wraps the app in Lenis smooth scrolling and feeds two global signals into
@@ -58,7 +58,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     } else if (wasWorkScrolled) {
       const savedPos = parseFloat(sessionStorage.getItem("workScrollPosition") || "0");
       const vh = window.innerHeight;
-      const targetPos = savedPos > 0 ? savedPos : vh * 5.6;
+      const targetPos = savedPos > 0 ? savedPos : vh * 10.2; // the tunnel
       lenis.scrollTo(targetPos, { immediate: true });
     } else {
       lenis.scrollTo(window.innerHeight * 5.2, { immediate: true, force: true });
@@ -157,7 +157,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     let raf = 0;
     let isSplashStopped = false;
     const loop = (time: number) => {
-      const isSplash = document.documentElement.classList.contains("splash-active") || opening.active;
+      const isSplash = document.documentElement.classList.contains("splash-active") || opening.active || tunnel.active;
       if (isSplash) {
         if (!isSplashStopped) {
           lenis.stop();

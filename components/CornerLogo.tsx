@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { travel } from "@/lib/journey";
 import { opening, scroll, smoothstep } from "@/lib/state";
 
 /** Once the logo has gone down in the water it waits in the top left corner. A click takes you back to the mountains. */
@@ -28,7 +29,7 @@ export default function CornerLogo() {
       aria-label="Oddly Specific, back to the start"
       className="corner-logo"
       style={{ opacity: 0, visibility: "hidden" }}
-      onClick={() => window.dispatchEvent(new CustomEvent("opening-go", { detail: 0 }))}
+      onClick={() => travel("home")}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo.png" alt="" draggable={false} />

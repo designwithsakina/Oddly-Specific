@@ -26,7 +26,7 @@ if (typeof window !== "undefined") {
   } else if (isWork) {
     initialHero = 1.0;
     initialSection2 = 1.0;
-    initialRaw = window.innerHeight * 5.6;
+    initialRaw = window.innerHeight * 10.2;
   } else if (isAbout) {
     opens = true;
     openAt = Math.max(6, Number(sessionStorage.getItem("openingStop")) || 6);
@@ -60,11 +60,27 @@ export const opening = {
   active: opens,
   /** which stop it rests on, 0 (mountains) to 8 (last line at the waterfall). */
   stop: openAt,
+  /** its picture is drawn and ready to be seen. */
+  ready: false,
+  /** 0 while the splash is up, 1 once the clouds have parted. */
+  reveal: opens && !openAt ? 0 : 1,
   /** 0..1, how much the waterfall scene and its butterfly are here. */
   about: 0,
   /** 0..1, how far the work section has covered it. */
   gone: 0,
 };
+
+/** The aquarium tunnel plays in place too, while the page waits at 10.2vh. See components/Tunnel.tsx. */
+export const tunnel = {
+  active: false,
+  ready: false,
+  /** 0..1, how much of the screen it has. */
+  show: 0,
+};
+
+/** Where each step of the page after the opening rests, in screens from the top of the work section (5.2vh). */
+export const STEPS = [0, 4, 5, 18, 19, 22, 25, 27.5, 30.5, 33.5, 36.5, 37.5];
+export const TUNNEL_STEP = 2;
 
 export const pointer = {
   // smoothed, -1..1
