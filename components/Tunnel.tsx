@@ -26,7 +26,8 @@ export default function Tunnel() {
   useEffect(() => {
     const el = root.current;
     if (!near || !el) return;
-    let raf = 0, dead = false, api: any = null, fade = 0, out = 0, last = performance.now();
+    const water = el.querySelector<HTMLCanvasElement>("#sea")!, far = Math.min(24, 10 + window.innerWidth * 0.009);
+    let blurred = false, below = false, raf = 0, dead = false, api: any = null, fade = 0, out = 0, last = performance.now();
     const steps = (type: string, n: number) => window.dispatchEvent(new CustomEvent(type, { detail: n }));
 
     const enter = () => {
@@ -48,7 +49,7 @@ export default function Tunnel() {
     const drop = () => { leave(); fade = out = 0; api?.reset(); };
 
     // from the paragraph, or back from Services
-    const onEnter = (e: Event) => { const below = (e as CustomEvent).detail === "below"; if (below) { fade = 0.001; api?.reset(); } enter(); };
+    const onEnter = (e: Event) => { below = (e as CustomEvent).detail === "below"; if (below) { fade = 0.001; api?.reset(); } enter(); };
     window.addEventListener("tunnel-enter", onEnter);
     window.addEventListener("tunnel-leave", drop);
 
@@ -58,7 +59,7 @@ export default function Tunnel() {
       if (dead) return;
       const made = build(el, {
         onUp: () => { leave(); steps("steps-go", 1); },
-        onServices: () => { services.follow = true; leave(); out = 1; steps("steps-jump", TUNNEL_STEP + 1); },
+        onServices: () => { services.follow = true; services.since = performance.now(); leave(); out = 1; steps("steps-jump", TUNNEL_STEP + 1); },
       });
       try { await made.warm(); } catch (e) { console.warn(e); }
       made.reset();
@@ -71,16 +72,20 @@ export default function Tunnel() {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const s = scroll.raw / window.innerHeight - 5.2;
-      if (out) { out = Math.max(0, out - dt / 1.2); if (!out) api?.reset(); }
+      if (out) { out = Math.max(0, out - dt / 2); if (!out) api?.reset(); }
       // it comes up out of the open water as you swim past the paragraph
       const near01 = !opening.active && s > 4 && s <= STEPS[TUNNEL_STEP] + 0.02 ? smoothstep(4.12, 4.95, s) : 0;
-      if (tunnel.active) fade = Math.min(1, Math.max(fade, near01) + dt / 0.8);
+      if (tunnel.active) fade = Math.min(1, Math.max(fade, near01) + dt / (below ? 1.6 : 0.8));
       const show = tunnel.active ? Math.max(fade, near01) : out ? smoothstep(0, 1, out) : near01;
       if (!tunnel.active && !out) fade = 0;
       tunnel.show = show;
       el.style.opacity = String(show);
       el.style.visibility = show > 0.004 ? "visible" : "hidden";
       el.style.pointerEvents = tunnel.active ? "auto" : "none";
+      // into Services and back: everything goes soft, then the next place comes into focus
+      const soft = Math.max(api?.st.soft || 0, below && tunnel.active ? 1 - smoothstep(0, 1, fade) : 0);
+      if (soft > 0.004) { water.style.filter = `blur(${(soft * far).toFixed(1)}px) brightness(${(1 - soft * 0.34).toFixed(2)})`; const in_ = below ? 0 : api?.st.mode === "follow" ? Math.max(0, (api.st.t / 4.2 - 0.62) / 0.38) ** 2 * 0.62 : out ? 0.62 + (1 - out) * 1.5 : 0; water.style.transform = `scale(${(1 + soft * 0.09 + in_).toFixed(3)})`; blurred = true; }
+      else if (blurred) { water.style.filter = water.style.transform = ""; blurred = false; }
       if (api) { api.see(show > 0.004); api.listen(tunnel.active && show > 0.6 && !document.querySelector(".page-fog")); }
     };
     raf = requestAnimationFrame(tick);
@@ -104,7 +109,7 @@ export default function Tunnel() {
       <section id="ask">
         <p className="k">That was all five doors</p>
         <h2 className="hero-glow-text">Keep scrolling, or follow the jellyfish?</h2>
-        <p className="l">She’s on her way to Services, to show you what we can make for you.</p>
+        <p className="l">She’s on her way to show you what we can make for you.</p>
         <div className="row view-all"><button id="yes" type="button" /><button id="no" type="button" /></div>
       </section>
       <div className="view-all" id="backWrap"><button id="back" type="button" /></div>

@@ -87,6 +87,14 @@ export const services = {
   y: 0.5,
   /** you got here by following her out of the tunnel. */
   follow: false,
+  /** when you came through the portal, so the words can come into focus after it. */
+  since: -1e9,
+  /** how far her heartbeat is, in beats. */
+  phase: 0,
+  /** which row of cards she is level with, 0 to 2. */
+  row: 1,
+  /** on wide screens, the places beside the cards that she visits one after the other, in pixels. */
+  route: null as number[][] | null,
 };
 
 /** Where each step of the page after the opening rests, in screens from the top of the work section (5.2vh). */

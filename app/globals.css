@@ -994,8 +994,15 @@ html.lenis body {
 #tunnel #backWrap { left: auto; top: auto; right: 6vw; bottom: max(10vh, 84px); }
 /* on a phone there is one place for a button, beside the sound: "Swim in" at a portal, "Swim to Services" between them, the way back inside */
 @media (max-width: 700px) { #tunnel #hud { bottom: 104px; } #tunnel #hud .view-all { position: absolute; right: 0; bottom: -68px; margin: 0; } #tunnel #hud .glass-btn-sound-styled { width: calc(88vw - 74px); } #tunnel #ask { bottom: 98px; } #tunnel #ask .row { gap: 10px; } #tunnel #hud.on ~ #diveWrap { opacity: 0; visibility: hidden; transition-duration: .25s; } }
-@media (max-width: 700px) { #tunnel #backWrap { bottom: 36px; } #tunnel #diveWrap .glass-btn-sound-styled, #tunnel #backWrap .glass-btn-sound-styled { width: calc(88vw - 74px); } #tunnel #inside { bottom: 128px; } }
+@media (max-width: 700px) { #tunnel #backWrap { bottom: 36px; } #tunnel #diveWrap .glass-btn-sound-styled, #tunnel #backWrap .glass-btn-sound-styled { width: calc(88vw - 74px); } #tunnel #inside { bottom: 128px; } #tunnel #diveWrap .glass-btn-sound-text { min-width: 0 !important; letter-spacing: 0.09em; } }
+@media (min-width: 701px) { #tunnel #diveWrap .glass-btn-sound-styled { width: 376px; } }
 @media (hover: hover) and (pointer: fine) { .tunnel-active body, .tunnel-active #tunnel button { cursor: none; } }
+
+/* ---- the jellyfish lights the Services cards as she passes (--lit, 0 to 1) ---- */
+.services-glass-card-wrapper { --lit: 0; }
+.services-glass-card-wrapper::after { content: ""; position: absolute; inset: 0; border-radius: 1rem; pointer-events: none; opacity: calc(var(--lit) * var(--cards-opacity, 0)); border: 1px solid rgba(170, 226, 255, 0.75); background: radial-gradient(120% 100% at 50% 50%, rgba(80, 180, 255, 0.20), rgba(80, 180, 255, 0.05)); box-shadow: 0 0 26px rgba(70, 175, 255, 0.40), inset 0 0 22px rgba(120, 210, 255, 0.20); }
+.services-glass-card-wrapper:hover::after { opacity: 0; transition: opacity 0.3s; }
+.services-card-name { position: absolute; left: 18px; top: 50%; width: min-content; font-size: 0.78rem; text-align: left; opacity: var(--lit); transform: translateY(-50%); }
 
 /* ---- Services on a phone: the six cards fit side by side under the jellyfish, and open with a tap ---- */
 .by-touch { display: none; }
@@ -1007,6 +1014,8 @@ html.lenis body {
   .services-cards .services-glass-card .p-\[18px\] { padding: 12px; gap: 10px; }
   .services-cards .services-glass-card .text-\[3\.0rem\] { font-size: 2.1rem; }
   .services-cards .services-glass-card-content { max-width: 72%; }
+  .services-card-name { left: 12px; font-size: 0.7rem; }
+  .services-cards .services-glass-card-content > span { font-size: 0.74rem; }
   .services-dark { fill-opacity: 0.56; }
 }
 @media (max-width: 700px) and (max-height: 740px) { .services-cards { padding-top: 9vh; } .services-cards > div { gap: 9px; } .services-cards .services-glass-card-wrapper { height: 96px; } .services-cards .services-glass-card-content > * { font-size: 0.68rem; } }

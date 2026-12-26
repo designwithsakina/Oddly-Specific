@@ -45,7 +45,7 @@ export default function ServicesSea() {
       if (!was) { was = true; sea.size(); if (services.follow) sea.arrive(); services.follow = false; }
       if (show < 1) { show = Math.min(1, show + ms / 900); canvas!.style.opacity = String(show); }
       sea.draw(ms);
-      services.on = true; [services.x, services.y] = sea.light;
+      services.on = true; [services.x, services.y] = sea.light; services.phase = sea.jelly.phase; services.row = sea.row; sea.visit(services.route); sea.rest(s < 18.6);
     };
     raf = requestAnimationFrame(tick);
 

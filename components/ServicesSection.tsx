@@ -2,9 +2,8 @@
 
 import Clip from "@/components/Clip";
 import { useEffect, useRef, useState } from "react";
-import { scroll, pointer, damp, services } from "@/lib/state";
+import { scroll, pointer, damp, services, smoothstep } from "@/lib/state";
 import ServicesSea from "./ServicesSea";
-import InteractiveTypography from "./InteractiveTypography";
 
 interface ServicesSectionProps {
   isServicesRoute?: boolean;
@@ -15,45 +14,17 @@ interface ServiceCardProps {
   description: string;
   className?: string;
   delayIndex: number;
+  onOpen?: () => void;
 }
 
-function ServiceCard({ header, description, className = "", delayIndex }: ServiceCardProps) {
+function ServiceCard({ header, description, className = "", delayIndex, onOpen }: ServiceCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [showBackFace, setShowBackFace] = useState(false);
   const [showText, setShowText] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
-  const [displayText, setDisplayText] = useState(header);
-  const scrambleInterval = useRef<any>(null);
   const flippingTimeoutRef = useRef<any>(null);
   const faceTimeoutRef = useRef<any>(null);
   const hoverStartTimeRef = useRef<number>(0);
-
-  // Scramble animation
-  const scramble = () => {
-    const chars = "!<>-_\\/[]{}=+*^?#";
-    let iterations = 0;
-    
-    if (scrambleInterval.current) clearInterval(scrambleInterval.current);
-    
-    scrambleInterval.current = setInterval(() => {
-      setDisplayText(
-        header
-          .split("")
-          .map((char, index) => {
-            if (char === " ") return " ";
-            if (index < iterations) return header[index];
-            return chars[Math.floor(Math.random() * chars.length)];
-          })
-          .join("")
-      );
-      
-      iterations += 0.5; // Scramble speed factor
-      if (iterations >= header.length + 1) {
-        clearInterval(scrambleInterval.current);
-        setDisplayText(header);
-      }
-    }, 30);
-  };
 
   const handleMouseEnter = () => {
     setIsHovered(true);
@@ -68,6 +39,7 @@ function ServiceCard({ header, description, className = "", delayIndex }: Servic
     if (flippingTimeoutRef.current) clearTimeout(flippingTimeoutRef.current);
     flippingTimeoutRef.current = setTimeout(() => {
       setShowText(true);
+      onOpen?.();
     }, 600); // Matches the 0.6s CSS flip transition duration
   };
 
@@ -82,8 +54,6 @@ function ServiceCard({ header, description, className = "", delayIndex }: Servic
     }, 300); // Swap face halfway through the reset transition
     
     if (flippingTimeoutRef.current) clearTimeout(flippingTimeoutRef.current);
-    if (scrambleInterval.current) clearInterval(scrambleInterval.current);
-    setDisplayText(header);
     if (cardRef.current) {
       cardRef.current.style.transform = "";
     }
@@ -113,25 +83,11 @@ function ServiceCard({ header, description, className = "", delayIndex }: Servic
   };
 
   useEffect(() => {
-    if (showText) {
-      scramble();
-    } else {
-      setDisplayText(header);
-    }
-  }, [showText]);
-
-  useEffect(() => {
     return () => {
-      if (scrambleInterval.current) clearInterval(scrambleInterval.current);
       if (flippingTimeoutRef.current) clearTimeout(flippingTimeoutRef.current);
       if (faceTimeoutRef.current) clearTimeout(faceTimeoutRef.current);
     };
   }, []);
-
-  const getCategoryName = (idx: number) => {
-    const names = ["IDENTITY", "DIGITAL", "PITCH", "CREATIVE", "PHYSICAL", "SYSTEMS"];
-    return names[idx] || "";
-  };
 
   return (
     <div
@@ -154,6 +110,8 @@ function ServiceCard({ header, description, className = "", delayIndex }: Servic
         {!showBackFace ? (
           /* Front Face (unhovered cover) */
           <div className="absolute inset-0 p-[18px] flex items-center justify-end w-full h-full select-none">
+            {/* the name shows itself when the jellyfish lights the card */}
+            <span className="services-card-name hero-glow-text hero-glow-text-waterfall font-display font-light tracking-wide uppercase leading-tight">{header}</span>
             <span className="font-display font-thin text-[3.0rem] leading-none text-white/40 tracking-wider">
               0{delayIndex + 1}
             </span>
@@ -175,8 +133,8 @@ function ServiceCard({ header, description, className = "", delayIndex }: Servic
             <div className={`services-glass-card-content flex flex-col justify-center gap-1 max-w-[65%] text-left z-10 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               showText ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-90 translate-y-2"
             }`}>
-              <span className="font-display font-semibold text-[0.74rem] tracking-[0.05em] services-card-header-glow uppercase leading-tight">
-                {displayText}
+              <span className="hero-glow-text hero-glow-text-waterfall font-display font-light tracking-wide uppercase text-[0.86rem] leading-tight">
+                {header}
               </span>
               <p className="font-sans text-[0.74rem] leading-snug text-[#c8ddf0]/85">
                 {description}
@@ -204,6 +162,10 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
   const bottomTextRef = useRef<HTMLDivElement>(null);
   const seaRef = useRef<HTMLDivElement>(null);
   const lamp = useRef({ x: 0.5, y: 0.5 });
+  const lit = useRef<{ card: HTMLElement; k: number; x: number; y: number; w: number; h: number }[]>([]);
+  const measured = useRef(0);
+  const [found, setFound] = useState(false); // the hint has done its job once a card has been opened
+  const onOpen = () => setFound(true);
   const activeRef = useRef(1);
 
   useEffect(() => {
@@ -394,8 +356,11 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       }
 
       if (contentRef.current) {
-        contentRef.current.style.opacity = String(contentOpacity * exitOpacity);
-        contentRef.current.style.transform = `translate3d(0, ${contentTranslateY}px, 0)`;
+        // through the portal, the words come into focus once the water has
+        const a = Math.min(1, Math.max(0, (now - services.since - 700) / 1500)), focus = a * a * (3 - 2 * a);
+        contentRef.current.style.opacity = String(contentOpacity * exitOpacity * focus);
+        contentRef.current.style.filter = focus < 1 ? `blur(${((1 - focus) * 16).toFixed(1)}px)` : "";
+        contentRef.current.style.transform = `translate3d(0, ${contentTranslateY}px, 0) scale(${1 + (1 - focus) * 0.05})`;
         contentRef.current.style.display = (contentOpacity * exitOpacity) > 0.005 ? "flex" : "none";
       }
 
@@ -410,6 +375,42 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         cardsContainerRef.current.style.display = finalCardsOpacity > 0.005 ? "flex" : "none";
         cardsContainerRef.current.style.setProperty("--cards-opacity", String(finalCardsOpacity));
       }
+
+      // the jellyfish lights the cards. On wide screens she swims past them one by one; on a phone each beat of hers reaches the next card
+      const cards = cardsContainerRef.current, showing = cardsOpacity * exitOpacity > 0.5;
+      if (cards && showing) {
+        const h = window.innerHeight, w = window.innerWidth, L = lit.current;
+        if (now - measured.current > 1000) {
+          measured.current = now;
+          cards.querySelectorAll<HTMLElement>(".services-glass-card-wrapper").forEach((card, i) => {
+            const r = card.getBoundingClientRect();
+            L[i] = { card, k: L[i]?.k ?? 0, x: r.left, y: r.top, w: r.width, h: r.height };
+          });
+          const left = Math.max(...L.slice(0, 3).map((c) => c.x + c.w)), right = Math.min(...L.slice(3).map((c) => c.x)), beside = h * 0.15;
+          const at = (c: (typeof L)[0], x: number) => [x, c.y + c.h / 2];
+          services.route = L.length === 6 && right - left > h * 0.55
+            ? [...L.slice(0, 3).map((c) => at(c, left + beside)), [w / 2, h * 0.52], ...[L[5], L[4], L[3]].map((c) => at(c, right - beside)), [w / 2, h * 0.44]]
+            : null;
+        }
+        const jx = services.x * w, beat = services.phase - Math.floor(services.phase);
+        let most = 0, spot = L[0];
+        L.forEach((c, i) => {
+          let want = 0;
+          if (services.on && services.route) {
+            const dx = Math.max(c.x - jx, jx - c.x - c.w, 0);
+            want = (1 - smoothstep(0.16 * h, 0.34 * h, dx)) * (1 - smoothstep(0.42, 0.85, Math.abs(services.row - (i % 3))));
+          } else if (services.on) want = Math.floor(services.phase) % 6 === i ? Math.sin(Math.PI * Math.min(1, beat * 1.05)) : 0;
+          c.k = damp(c.k, want, 3.2, dt);
+          c.card.style.setProperty("--lit", c.k.toFixed(3));
+          if (c.k > most) { most = c.k; spot = c; }
+        });
+        const light = vignetteRef.current?.querySelector("#card-spot");
+        if (light && spot) {
+          light.setAttribute("cx", String(spot.x + spot.w / 2));
+          light.setAttribute("cy", String(spot.y + spot.h / 2));
+          light.setAttribute("fill-opacity", most.toFixed(3));
+        }
+      } else if (services.route) services.route = null;
 
       if (bottomTextRef.current) {
         const finalBottomOpacity = cardsOpacity * exitOpacity;
@@ -535,17 +536,20 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
           <ServiceCard
             header="Brand Identity"
             description="For ideas looking for a personality."
+            onOpen={onOpen}
             delayIndex={0}
           />
           <ServiceCard
             header="Websites"
             description="For ideas that deserve a world of their own."
             className="translate-x-[-35px]"
+            onOpen={onOpen}
             delayIndex={1}
           />
           <ServiceCard
             header={"Interactive Pitch\u00a0Decks"}
             description="For ideas that need believers."
+            onOpen={onOpen}
             delayIndex={2}
           />
         </div>
@@ -555,17 +559,20 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
           <ServiceCard
             header="Art Direction"
             description="For ideas that are easier to show than explain."
+            onOpen={onOpen}
             delayIndex={3}
           />
           <ServiceCard
             header="Packaging"
             description="For ideas people can hold."
             className="translate-x-[35px]"
+            onOpen={onOpen}
             delayIndex={4}
           />
           <ServiceCard
             header="Creative Systems"
             description="For ideas that need the pieces to connect."
+            onOpen={onOpen}
             delayIndex={5}
           />
         </div>
@@ -586,7 +593,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         <span className="font-display font-light text-[clamp(1.0rem,1.4vw,1.25rem)] tracking-[0.18em] uppercase hero-glow-text select-none">
           It&apos;s waiting.
         </span>
-        <span className="font-display font-medium text-[clamp(0.6rem,0.8vw,0.75rem)] tracking-[0.2em] uppercase hero-glow-text select-none mt-1">
+        <span className="font-display font-medium text-[clamp(0.6rem,0.8vw,0.75rem)] tracking-[0.2em] uppercase hero-glow-text select-none mt-1" style={{ opacity: found ? 0 : 1, transition: "opacity 1.2s" }}>
           <span className="by-mouse">HOVER</span><span className="by-touch">TAP</span> TO DISCOVER.
         </span>
       </div>
@@ -610,6 +617,8 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
             <rect width="100%" height="100%" fill="white" />
             {/* This circle keeps the water bright around the jellyfish, wherever she is */}
             <circle id="her-spot" cx="50%" cy="50%" r="240" fill="black" filter="url(#spotlight-blur)" />
+            {/* And this one opens the dark over the card she is lighting */}
+            <circle id="card-spot" cx="-500" cy="-500" r="138" fill="black" fillOpacity="0" filter="url(#spotlight-blur)" />
             {/* The dynamic mouse circle cuts a transparent spotlight under the cursor to reveal the cards */}
             <circle id="mouse-spot" cx="-500" cy="-500" r="120" fill="black" filter="url(#spotlight-blur)" />
           </mask>
@@ -636,39 +645,23 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       >
         <div className="w-full max-w-[1200px] mx-auto flex flex-col items-center text-center pointer-events-auto">
           {/* Eyebrow */}
-          <div className="flex items-center gap-3 mb-2">
+          <div className="flex items-center gap-3 mb-4">
             <span className="h-[1px] w-5 bg-white/35" />
             <span className="font-sans text-[0.65rem] font-bold uppercase tracking-[0.25em] text-[#71b4ff]/90">
-              METHODOLOGY
+              What tends to happen here
             </span>
             <span className="h-[1px] w-5 bg-white/35" />
           </div>
 
           {/* Title Container styled to match MorphSection */}
           <div className="mb-2 w-full overflow-visible pb-2 pt-1 flex items-center justify-center">
-            <h2 className="font-display font-light text-[clamp(1.8rem,3.2vw,3.0rem)] leading-tight text-white hero-glow-text animate-glow-pulse"
+            <h2 className="font-display font-light text-[clamp(1.8rem,3.2vw,3.0rem)] leading-tight text-white hero-glow-text hero-glow-text-waterfall animate-glow-pulse max-w-[21em] [text-wrap:balance]"
                 style={{
                   filter: "drop-shadow(0 0 3px rgba(255,255,255,0.15)) drop-shadow(0 2px 4px rgba(6, 18, 56, 0.4)) drop-shadow(0 6px 12px rgba(6, 18, 56, 0.4)) drop-shadow(0 12px 24px rgba(6, 18, 56, 0.4))"
                 }}
             >
-              What Tends to Happen Here
+              You bring the mild identity crisis. We bring everything else.
             </h2>
-          </div>
-
-          {/* Body Narrative Wrapper styled to match MorphSection */}
-          <div className="flex flex-col items-center justify-center w-full transition-all duration-75">
-            <InteractiveTypography
-              text="Some projects arrive as half-formed ideas. Others arrive with spreadsheets, deadlines, and a mild identity crisis."
-              className="mt-4 w-[88ch] max-w-[92vw] font-sans text-[clamp(0.8125rem,0.9vw,0.9625rem)] font-light leading-relaxed text-white/80 hover:text-white transition-colors duration-300 text-center"
-            />
-            <InteractiveTypography
-              text="Somewhere along the way, they become brands, websites, presentations, campaigns, treatments, packaging, and experiences that feel a little more intentional, a little more memorable, and a lot harder to ignore."
-              className="mt-6 w-[88ch] max-w-[92vw] font-sans text-[clamp(0.8125rem,0.9vw,0.9625rem)] font-light leading-relaxed text-white/80 hover:text-white transition-colors duration-300 text-center"
-            />
-            <InteractiveTypography
-              text="No two projects follow the same path, but they usually begin the same way: with curiosity, conversation, and a willingness to look a little closer."
-              className="mt-6 w-[88ch] max-w-[92vw] font-sans text-[clamp(0.8125rem,0.9vw,0.9625rem)] font-light leading-relaxed text-white/80 hover:text-white transition-colors duration-300 text-center"
-            />
           </div>
         </div>
       </div>
