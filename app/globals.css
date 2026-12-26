@@ -835,7 +835,10 @@ html.lenis body {
 
 /* ---- the jellyfish lights the Services cards as she passes (--lit, 0 to 1) ---- */
 .services-glass-card-wrapper { --lit: 0; --pop: 0; opacity: 0; scale: calc(0.86 + 0.14 * var(--pop)); }
-.services-glass-card-wrapper::after { content: ""; position: absolute; inset: 0; border-radius: 1rem; pointer-events: none; opacity: calc(var(--lit) * var(--cards-opacity, 0)); border: 1px solid rgba(170, 226, 255, 0.75); background: radial-gradient(120% 100% at 50% 50%, rgba(80, 180, 255, 0.20), rgba(80, 180, 255, 0.05)); box-shadow: 0 0 26px rgba(70, 175, 255, 0.40), inset 0 0 22px rgba(120, 210, 255, 0.20); }
+/* her light on a card: it falls from the side she is on, and gathers softly at the edge */
+.services-glass-card-wrapper::after { content: ""; position: absolute; inset: 0; border-radius: 1rem; pointer-events: none; opacity: calc(var(--lit) * var(--cards-opacity, 0)); border: 1px solid rgba(170, 226, 255, 0.5); background: radial-gradient(circle 460px at var(--wx, 50%) var(--wy, 50%), rgba(130, 215, 255, 0.30), rgba(80, 180, 255, 0.11) 55%, rgba(80, 180, 255, 0.04)); box-shadow: 0 0 44px rgba(70, 175, 255, 0.28), inset 0 0 26px rgba(120, 210, 255, 0.16); }
+/* the front of the ring, crossing the glass */
+.services-glass-card-wrapper::before { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: 1rem; pointer-events: none; opacity: calc(var(--wa, 0) * var(--cards-opacity, 0)); background: radial-gradient(circle at var(--wx, 50%) var(--wy, 50%), rgba(150, 225, 255, 0) calc(var(--wr, 0px) - 130px), rgba(150, 225, 255, 0.12) calc(var(--wr, 0px) - 34px), rgba(214, 243, 255, 0.34) var(--wr, 0px), rgba(150, 225, 255, 0) calc(var(--wr, 0px) + 26px)); }
 .services-glass-card-wrapper:hover::after { opacity: 0; transition: opacity 0.3s; }
 .services-glass-card-wrapper { width: 212px; height: 130px; }
 .services-card-name { position: absolute; left: 20px; top: 50%; width: min-content; text-align: left; opacity: calc(0.45 * var(--pop) + 0.55 * var(--lit)); transform: translateY(-50%); }

@@ -169,7 +169,7 @@ const GLOW = '<span class="hero-glow-text hero-glow-text-waterfall">';
 const CARDS_ROOM = { __html: `<section id="cards-room" class="depth-room" aria-label="Testimonials">
 <div id="view"><header><p class="eyebrow">TESTIMONIALS</p><h1>${GLOW}What The Cards Reveal</span></h1><p>Should the stars align, this could be your story too.</p><p>Proof we didn't make this up.</p></header><div id="deck"></div></div>
 <div id="stage" class="view-all" role="dialog" aria-modal="true" aria-label="Testimonial">
-<div id="big"><div class="face back"><img alt=""><b>${GLOW}</span></b></div><div class="face front"><img src="/cards/front.webp" alt=""><div class="txt in"><h2>${GLOW}</span></h2><div class="stars" role="img" aria-label="Five out of five">✦✦✦✦✦</div><div class="q" tabindex="-1"><p></p></div><div class="who"></div></div></div></div>
+<div id="big"><div class="face back"><img alt=""><b>${GLOW}</span></b></div><div class="face front"><img src="/cards/front.webp" alt=""><div class="txt in"><h2>${GLOW}</span></h2><div class="stars" role="img" aria-label="Five out of five">✦✦✦✦✦</div><div class="q" tabindex="-1" data-lenis-prevent><p></p></div><i class="bar" aria-hidden="true"><b></b></i><div class="who"></div></div></div></div>
 <p id="stood"></p>${ctl("prev", "Previous card", "M15 5l-7 7 7 7")}${ctl("next", "Next card", "M9 5l7 7-7 7")}${ctl("x", "Close", "M6 6l12 12M18 6L6 18")}</div>
 <canvas id="wake" aria-hidden="true"></canvas><canvas id="turtle" aria-hidden="true"></canvas></section>` };
 
@@ -178,7 +178,7 @@ const DESIGNER_ROOM = { __html: `<canvas id="view" aria-hidden="true"></canvas><
 <section id="open"><p>Scroll to meet her</p><span class="scroll-line"></span></section>
 <section id="me" aria-label="Sakina"><p class="k">Know your designer</p><h2 class="hero-glow-text">Hi, I’m Sakina.</h2><p class="b">Multidisciplinary designer, Mumbai. Runs on coffee, poems and three cats.</p><p class="c">Scroll to come up for air</p></section>
 <section id="under"></section>
-<section id="contact" aria-label="Contact"><div id="form"><p class="k">Come up for air</p><h2 class="hero-glow-text">So, what are we making?</h2>
+<section id="contact" aria-label="Contact" data-lenis-prevent><div id="form"><p class="k">Come up for air</p><h2 class="hero-glow-text">So, what are we making?</h2>
 <form novalidate><p id="say">Hi, I’m <span class="f"><b data-icon="hi"></b><input id="name" autocomplete="name" placeholder="your name" aria-label="Your name"></span>. I need <button type="button" id="need" aria-haspopup="dialog" aria-expanded="false" aria-controls="pick"><b></b><span></span></button> and you can reach me at <span class="f"><b class="rc" data-icon="mail"></b><input id="reach" autocomplete="email" placeholder="email or phone" aria-label="Your email or phone"></span>. Also, <span class="f"><b data-icon="pen"></b><input id="more" placeholder="anything else we should know" aria-label="Anything else"></span></p>
 <p id="err" role="alert"></p><div class="row view-all"><button id="send" type="submit"></button><button id="mail" type="button"></button></div></form></div>
 <div id="thanks"><p class="k">Off it goes</p><h2 class="hero-glow-text" id="ty" tabindex="-1"></h2><p id="tl"></p><small>This is a preview, so nothing was really sent yet. On the live site it goes to designwithsakina@gmail.com.</small></div>

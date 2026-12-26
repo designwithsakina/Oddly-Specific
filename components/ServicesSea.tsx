@@ -45,11 +45,11 @@ export default function ServicesSea() {
       if (!was) { was = true; sea.size(); if (services.follow) sea.arrive(); services.follow = false; }
       if (show < 1) { show = Math.min(1, show + ms / 900); canvas!.style.opacity = String(show); }
       sea.draw(ms);
-      services.on = true; [services.x, services.y] = sea.light; services.phase = sea.jelly.phase; services.row = sea.row; sea.visit(services.route); sea.rest(s < 18.6);
+      services.on = true; [services.x, services.y] = sea.light; services.phase = sea.jelly.phase; services.row = sea.row; services.ring = sea.ring; sea.visit(services.route); sea.rest(s < 18.6);
     };
     raf = requestAnimationFrame(tick);
 
-    const move = (e: PointerEvent) => { if (was) sea?.move(e); }, down = (e: PointerEvent) => { if (!was || (e.target as HTMLElement).closest?.(".shell-menu, .corner-logo, button")) return; if (sea?.tap(e)) services.flash = performance.now(); }, up = (e: PointerEvent) => { if (e.pointerType !== "mouse") sea?.away(); }, away = () => sea?.away(), size = () => { if (was) sea?.size(); };
+    const move = (e: PointerEvent) => { if (was) sea?.move(e); }, down = (e: PointerEvent) => { if (!was || (e.target as HTMLElement).closest?.(".shell-menu, .corner-logo, button")) return; if (sea?.tap(e)) { services.flash = performance.now(); services.ring = 0; } }, up = (e: PointerEvent) => { if (e.pointerType !== "mouse") sea?.away(); }, away = () => sea?.away(), size = () => { if (was) sea?.size(); };
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerdown", down, { passive: true });
     window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);

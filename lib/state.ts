@@ -85,6 +85,8 @@ export const services = {
   since: -1e9,
   /** how far her heartbeat is, in beats. */
   phase: 0,
+  /** her ring of light on its way out, 0..1, or -1. */
+  ring: -1,
   /** when she was last touched: her light runs out over all six cards. */
   flash: -1e9,
   /** which row of cards she is level with, 0 to 2. */

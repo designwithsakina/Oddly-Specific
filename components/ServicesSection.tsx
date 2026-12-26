@@ -189,7 +189,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
   const bottomTextRef = useRef<HTMLDivElement>(null);
   const seaRef = useRef<HTMLDivElement>(null);
   const lamp = useRef({ x: 0.5, y: 0.5 });
-  const lit = useRef<{ card: HTMLElement; k: number; pop: number; here: boolean; bright: boolean; x: number; y: number; w: number; h: number }[]>([]);
+  const lit = useRef<{ card: HTMLElement; k: number; own: number; wave: number; pop: number; here: boolean; bright: boolean; x: number; y: number; w: number; h: number }[]>([]);
   const measured = useRef(0);
   const [found, setFound] = useState(false); // the hint has done its job once a card has been opened
   const onOpen = () => setFound(true);
@@ -413,7 +413,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       // the jellyfish lights the cards. On wide screens she swims past them one by one; on a phone each beat of hers reaches the next card
       if (wasHere.current !== opacity * exitOpacity > 0.005) { wasHere.current = !wasHere.current; if (!wasHere.current) setFound(false); } // a new visit, a new hint
       const cards = cardsContainerRef.current, showing = cardsOpacity * exitOpacity > 0.02;
-      if (!showing && shown.current) { shown.current = 0; lit.current.forEach((c) => { c.here = c.bright = false; c.pop = c.k = 0; c.card.style.setProperty("--pop", "0"); c.card.style.opacity = "0"; c.card.style.setProperty("--cards-opacity", "0"); }); }
+      if (!showing && shown.current) { shown.current = 0; lit.current.forEach((c) => { c.here = c.bright = false; c.pop = c.k = c.own = c.wave = 0; c.card.style.setProperty("--pop", "0"); c.card.style.opacity = "0"; c.card.style.setProperty("--cards-opacity", "0"); }); }
       if (showing && cardsOpacity > 0.98 && !shown.current) { shown.current = now; measured.current = 0; } // the words have gone and it is dark: now she sets off
       if (cards && showing && shown.current) {
         const h = window.innerHeight, w = window.innerWidth, L = lit.current;
@@ -421,7 +421,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
           measured.current = now;
           cards.querySelectorAll<HTMLElement>(".services-glass-card-wrapper").forEach((card, i) => {
             const r = card.getBoundingClientRect();
-            L[i] = { card, k: L[i]?.k ?? 0, pop: L[i]?.pop ?? 0, here: L[i]?.here ?? false, bright: L[i]?.bright ?? false, x: r.left, y: r.top, w: r.width, h: r.height };
+            L[i] = { card, k: L[i]?.k ?? 0, own: L[i]?.own ?? 0, wave: L[i]?.wave ?? 0, pop: L[i]?.pop ?? 0, here: L[i]?.here ?? false, bright: L[i]?.bright ?? false, x: r.left, y: r.top, w: r.width, h: r.height };
           });
           const left = Math.max(...L.slice(0, 3).map((c) => c.x + c.w)), right = Math.min(...L.slice(3).map((c) => c.x)), beside = h * 0.15;
           const at = (c: (typeof L)[0], x: number) => [x, c.y + c.h / 2];
@@ -430,33 +430,36 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
             : null;
         }
         const jx = services.x * w, beat = services.phase - Math.floor(services.phase);
-        let most = 0, spot = L[0];
+        // touched: her light runs out in a ring. These follow the ring drawn in lib/services/sea.js exactly, in pixels
+        const since = services.ring >= 0 ? services.ring * 1.7 : Math.max(1.7, (now - services.flash) / 1000), jy = services.y * h, wide = 0.575 * Math.hypot(w, h);
+        const front = wide * (1 - Math.pow(1 - Math.min(1, Math.max(0, since / 1.7)), 1.7)), shine = since > 0 && since < 1.7 ? 1 - smoothstep(0.9, 1.7, since) : 0;
         L.forEach((c, i) => {
           let want = 0;
           if (services.on && services.route) {
             const dx = Math.max(c.x - jx, jx - c.x - c.w, 0);
             want = (1 - smoothstep(0.16 * h, 0.34 * h, dx)) * (1 - smoothstep(0.42, 0.85, Math.abs(services.row - (i % 3))));
           } else if (services.on) want = Math.floor(services.phase) % 6 === i ? Math.sin(Math.PI * Math.min(1, beat * 1.05)) : 0;
-          // touched: the ring of light reaches the near cards first, and all six stay lit for a moment
-          const wave = (now - services.flash) / 1000 - Math.hypot(c.x + c.w / 2 - jx, c.y + c.h / 2 - services.y * h) / Math.hypot(w, h) * 1.3;
-          if (wave > 0 && wave < 3.2) want = 1;
-          c.k = damp(c.k, want, wave > 0 && wave < 3.2 ? 7 : 3.2, dt);
+          // the ring wakes each card as it passes over it. The card keeps the glow and lets it go slowly, on its own time
+          const met = since < 2.6 && front > Math.hypot(c.x + c.w / 2 - jx, c.y + c.h / 2 - jy) - 40;
+          c.own = damp(c.own, want, 3.2, dt);
+          c.wave = damp(c.wave, met ? 1 : 0, met ? 4.5 : 0.75 + i * 0.05, dt);
+          c.k = 1 - (1 - c.own) * (1 - 0.85 * c.wave);
           // out of the dark: a card is only there once her light, or yours, has reached it
-          if (!c.here && now - shown.current > 700 && (c.k > 0.3 || c.card.matches(":hover") || (!services.route && now - shown.current > 1100 + i * 600) || now - shown.current > 9000 + i * 160)) { c.here = true; if (c.k < 0.45) c.card.dispatchEvent(new Event("card-lit")); }
+          if (!c.here && now - shown.current > 700 && (c.k > 0.3 || c.card.matches(":hover") || (!services.route && now - shown.current > 1100 + i * 600) || now - shown.current > 9000 + i * 160)) { c.here = c.bright = true; c.card.dispatchEvent(new Event("card-lit")); }
           c.pop = damp(c.pop, c.here ? 1 : 0, 4.2, dt);
-          if (c.k > 0.45 && !c.bright) { c.bright = true; c.card.dispatchEvent(new Event("card-lit")); } else if (c.k < 0.12) c.bright = false;
+          if (c.own > 0.45 && !c.bright) { c.bright = true; c.card.dispatchEvent(new Event("card-lit")); } else if (c.own < 0.12 && c.wave < 0.1) c.bright = false;
           c.card.style.setProperty("--pop", c.pop.toFixed(3));
           c.card.style.opacity = (Math.min(1, c.pop * 1.6) * exitOpacity).toFixed(3);
           c.card.style.setProperty("--cards-opacity", (c.pop * cardsOpacity * exitOpacity).toFixed(3));
           c.card.style.setProperty("--lit", c.k.toFixed(3));
-          if (c.k > most) { most = c.k; spot = c; }
+          c.card.style.setProperty("--wx", (jx - c.x).toFixed(0) + "px");
+          c.card.style.setProperty("--wy", (jy - c.y).toFixed(0) + "px");
+          c.card.style.setProperty("--wr", front.toFixed(0) + "px");
+          c.card.style.setProperty("--wa", shine.toFixed(3));
+          // every card has its own opening in the dark, so nothing jumps from one to the next
+          const hole = vignetteRef.current?.querySelector(`#card-spot-${i}`);
+          if (hole) { hole.setAttribute("cx", String(c.x + c.w / 2)); hole.setAttribute("cy", String(c.y + c.h / 2)); hole.setAttribute("fill-opacity", (c.k * c.pop).toFixed(3)); }
         });
-        const light = vignetteRef.current?.querySelector("#card-spot");
-        if (light && spot) {
-          light.setAttribute("cx", String(spot.x + spot.w / 2));
-          light.setAttribute("cy", String(spot.y + spot.h / 2));
-          light.setAttribute("fill-opacity", most.toFixed(3));
-        }
       } else if (services.route) services.route = null;
 
       if (bottomTextRef.current) {
@@ -473,8 +476,15 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         // Calculate spotlight pixel coordinates from normalized pointer
         const w = typeof window !== "undefined" ? window.innerWidth : 1920;
         const h = typeof window !== "undefined" ? window.innerHeight : 1080;
-        const since = (now - services.flash) / 1000; // touched: for a moment the dark itself lifts
-        shade.current = damp(shade.current, since > 0.15 && since < 3 ? 0.28 : 1, since < 1 ? 5 : 2, dt);
+        // touched: the dark opens with the ring as it travels, stays lifted for a breath, and settles back slowly
+        const since = services.ring >= 0 ? services.ring * 1.7 : Math.max(1.7, (now - services.flash) / 1000), lifted = since > 0.95 && since < 2.6, away = Math.hypot(w, h);
+        shade.current = damp(shade.current, lifted ? 0.34 : 1, lifted ? 3 : 0.8, dt);
+        const ring = vignetteRef.current.querySelector("#ring-spot");
+        if (ring) {
+          ring.setAttribute("cx", String(services.x * w)); ring.setAttribute("cy", String(services.y * h));
+          ring.setAttribute("r", (since > 0 && since < 2.2 ? 0.575 * away * (1 - Math.pow(1 - Math.min(1, since / 1.7), 1.7)) * 1.1 + 1 : 0).toFixed(0));
+          ring.setAttribute("fill-opacity", since > 0 && since < 2.2 ? (0.72 * smoothstep(0, 0.2, since) * (1 - smoothstep(1.0, 2.1, since))).toFixed(3) : "0");
+        }
         const base = window.innerWidth <= 700 ? 0.56 : 1, dark = shade.current * (base + (1 - base) * lightOut); // phones are lighter, until the light goes out
         vignetteRef.current.style.fillOpacity = dark < 0.995 ? dark.toFixed(3) : "";
         const spotX = ((pointer.x + 1) / 2) * w;
@@ -491,13 +501,13 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         if (herSpot) {
           herSpot.setAttribute("cx", String(L.x * w));
           herSpot.setAttribute("cy", String(L.y * h));
-          herSpot.setAttribute("r", (240 * (1 - lightOut)).toFixed(1));
+          herSpot.setAttribute("r", (350 * (1 - lightOut)).toFixed(1));
         }
         const mouseSpot = vignetteRef.current.querySelector("#mouse-spot");
         if (mouseSpot) {
           mouseSpot.setAttribute("cx", String(spotX));
           mouseSpot.setAttribute("cy", String(spotY));
-          mouseSpot.setAttribute("r", (120 * (1 - lightOut)).toFixed(1));
+          mouseSpot.setAttribute("r", (230 * (1 - lightOut)).toFixed(1));
         }
       }
 
@@ -662,18 +672,21 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         }}
       >
         <defs>
-          <filter id="spotlight-blur" x="-200%" y="-200%" width="500%" height="500%">
-            <feGaussianBlur stdDeviation="55" />
-          </filter>
+          {/* soft openings. Gradients, not live blurs: the same look, and far less work for the device */}
+          <radialGradient id="soft-wide"><stop offset="0.36" stopColor="#000" /><stop offset="0.53" stopColor="#000" stopOpacity="0.9" /><stop offset="0.69" stopColor="#000" stopOpacity="0.5" /><stop offset="0.85" stopColor="#000" stopOpacity="0.1" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
+          <radialGradient id="soft-near"><stop offset="0" stopColor="#000" stopOpacity="0.9" /><stop offset="0.26" stopColor="#000" stopOpacity="0.8" /><stop offset="0.52" stopColor="#000" stopOpacity="0.5" /><stop offset="0.78" stopColor="#000" stopOpacity="0.14" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
+          <radialGradient id="soft-ring"><stop offset="0" stopColor="#000" stopOpacity="0.8" /><stop offset="0.72" stopColor="#000" /><stop offset="0.9" stopColor="#000" stopOpacity="0.8" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
           <mask id="spotlight-mask">
             {/* The white background keeps the overlay visible (opaque black) */}
             <rect width="100%" height="100%" fill="white" />
             {/* This circle keeps the water bright around the jellyfish, wherever she is */}
-            <circle id="her-spot" cx="50%" cy="50%" r="240" fill="black" filter="url(#spotlight-blur)" />
-            {/* And this one opens the dark over the card she is lighting */}
-            <circle id="card-spot" cx="-500" cy="-500" r="138" fill="black" fillOpacity="0" filter="url(#spotlight-blur)" />
+            <circle id="her-spot" cx="50%" cy="50%" r="350" fill="url(#soft-wide)" />
+            {/* These open the dark over each card, as much as it is lit */}
+            {[0, 1, 2, 3, 4, 5].map((i) => <circle key={i} id={`card-spot-${i}`} cx="-500" cy="-500" r="250" fill="url(#soft-near)" fillOpacity="0" />)}
+            {/* and this one is her ring of light, going out through the water */}
+            <circle id="ring-spot" cx="-500" cy="-500" r="0" fill="url(#soft-ring)" fillOpacity="0" />
             {/* The dynamic mouse circle cuts a transparent spotlight under the cursor to reveal the cards */}
-            <circle id="mouse-spot" cx="-500" cy="-500" r="120" fill="black" filter="url(#spotlight-blur)" />
+            <circle id="mouse-spot" cx="-500" cy="-500" r="230" fill="url(#soft-near)" />
           </mask>
         </defs>
         {/* The shaded overlay rect */}
