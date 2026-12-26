@@ -748,7 +748,7 @@ html.lenis body {
 .shell-pearl-skin { position: absolute; left: -17.5%; top: -17.5%; width: 135%; height: 135%; transition: filter 0.5s; }
 .shell-pearl-logo { position: absolute; left: 12%; top: 50%; width: 76%; height: auto; transform: translateY(-50%); opacity: var(--logo); }
 .shell-pearl i { inset: 4%; opacity: var(--moon); box-shadow: 0 0 60px rgba(180, 230, 255, 0.9); }
-.shell-pearl:hover .shell-pearl-skin { filter: brightness(1.28); }
+.shell-pearl:hover .shell-pearl-skin { filter: drop-shadow(0 0 16px rgba(190, 232, 255, 0.75)); }
 .shell-pearl:focus-visible { outline: 1.5px solid rgba(220, 245, 255, 0.95); outline-offset: 4px; }
 /* what you press: the closed shell, and its cross while it is open */
 .shell-hinge { position: absolute; left: 0; top: 0; width: 72px; height: 64px; margin: -32px 0 0 -36px; padding: 0; border: 0; border-radius: 50%; background: none; transform: translate3d(var(--x), var(--y), 0); cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
