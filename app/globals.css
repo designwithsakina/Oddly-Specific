@@ -268,84 +268,21 @@ html.lenis body {
   border-radius: 50%;
 }
 
-/* Outer bloom glow (cyan & purple orbs) */
-.sound-glow-orb {
-  position: absolute;
-  width: 140%;
-  height: 140%;
-  border-radius: 50%;
-  filter: blur(12px);
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  pointer-events: none;
-  z-index: -2;
-}
-.sound-glow-orb.orb-1 {
-  background: radial-gradient(circle at center, rgba(0, 210, 255, 0.4) 0%, transparent 70%);
-  transform: translate(-15%, -15%);
-}
-.sound-glow-orb.orb-2 {
-  background: radial-gradient(circle at center, rgba(176, 38, 255, 0.4) 0%, transparent 70%);
-  transform: translate(15%, 15%);
-}
-
-.sound-toggle-wrap.active .sound-glow-orb {
-  opacity: 1;
-  animation: orbit-orb 4s linear infinite;
-}
-.sound-toggle-wrap.active .sound-glow-orb.orb-2 {
-  animation-direction: reverse;
-  animation-duration: 5s;
-}
-
-@keyframes orbit-orb {
-  0% { transform: rotate(0deg) translate(-10%, -10%); }
-  100% { transform: rotate(360deg) translate(-10%, -10%); }
-}
-
-/* Spinning conic gradient border ring */
+/* the same flowing edge as the other buttons. Quiet while the music is off, full with its glow when it plays */
 .sound-light-ring {
   position: absolute;
-  inset: -2px; /* Slight overflow for the border effect */
-  border-radius: 50%;
-  padding: 2px;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.1) 25%,
-    transparent 50%,
-    rgba(255, 255, 255, 0.1) 75%,
-    transparent 100%
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0.4;
-  transition: opacity 0.4s ease, background 0.4s ease;
+  inset: 0;
+  background: var(--flow);
+  -webkit-mask: var(--cut, linear-gradient(transparent, transparent)) 0 0 / 100% 100% no-repeat;
+  mask: var(--cut, linear-gradient(transparent, transparent)) 0 0 / 100% 100% no-repeat;
+  opacity: 0.55;
+  transition: opacity 0.4s ease;
   pointer-events: none;
-  z-index: -1;
+  z-index: 2;
 }
-
-.sound-toggle-wrap.active .sound-light-ring {
-  opacity: 1;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0%,
-    #00d2ff 20%,
-    #b026ff 40%,
-    transparent 50%,
-    #00d2ff 70%,
-    #b026ff 90%,
-    transparent 100%
-  );
-  animation: ring-spin 2.5s linear infinite;
-}
-
-@keyframes ring-spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
+.sound-toggle-wrap::before { opacity: 0; }
+.sound-toggle-wrap.active::before { opacity: 0.9; }
+.sound-toggle-wrap.active .sound-light-ring { opacity: 1; }
 
 /* Main button glassmorphism */
 .sound-toggle-btn {
@@ -355,9 +292,9 @@ html.lenis body {
   border-radius: 50%;
   border: none;
   cursor: pointer;
-  background: rgba(10, 10, 24, 0.4); /* Darker glass to make the light pop */
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(10, 14, 38, 0.7); /* the same 70% glass */
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -368,7 +305,7 @@ html.lenis body {
 }
 
 .sound-toggle-btn:hover {
-  background: rgba(20, 20, 36, 0.5);
+  background: rgba(20, 24, 52, 0.72);
   transform: scale(1.05);
 }
 .sound-toggle-btn:active {
@@ -413,8 +350,6 @@ html.lenis body {
 
 @media (prefers-reduced-motion: reduce) {
   .sound-bar.playing { animation: none; }
-  .sound-toggle-wrap.active .sound-light-ring { animation: none; }
-  .sound-toggle-wrap.active .sound-glow-orb { animation: none; }
 }
 
 /* Custom cursor visibility management */
@@ -461,49 +396,30 @@ html.lenis body {
   max-width: 90vw;
 }
 
-/* Static mask container for the capsule border, clipping the rotating gradient to exactly 2px thickness */
+/* The light on the edge. lib/edge.js writes the colours (--flow), the 2px outline (--cut) and the glow in the same shape (--halo) */
 .glass-btn-border-wrap {
   position: absolute;
   inset: 0;
-  border-radius: 9999px;
-  padding: 2px; /* Increased stroke to 2px */
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+  -webkit-mask: var(--cut, linear-gradient(transparent, transparent)) 0 0 / 100% 100% no-repeat;
+  mask: var(--cut, linear-gradient(transparent, transparent)) 0 0 / 100% 100% no-repeat;
   pointer-events: none;
   z-index: 3; /* Position on top of the content layer for razor sharp visibility */
-  overflow: hidden;
 }
-
-/* One soft light that travels along the edge at an even pace: along the top, round the end, back along the bottom.
-   Under it lies a faint ring of the same blue melting into violet, so it never goes dark and never splits into two colours. */
-.glass-btn-border-light {
+.glass-btn-border-light { position: absolute; inset: 0; background: var(--flow); transition: opacity 0.4s ease; opacity: 0.92; }
+.glass-btn-sound-styled::before,
+.sound-toggle-wrap::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(0, 210, 255, 0.5), rgba(170, 215, 255, 0.34) 35%, rgba(158, 140, 255, 0.42) 65%, rgba(0, 210, 255, 0.5));
-  background-size: 200% 100%;
-  animation: edge-drift 9s linear infinite;
+  inset: -12px;
+  background: var(--flow);
+  -webkit-mask: var(--halo, linear-gradient(transparent, transparent)) 0 0 / 100% 100% no-repeat;
+  mask: var(--halo, linear-gradient(transparent, transparent)) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+  opacity: 0.8;
   transition: opacity 0.4s ease;
-  opacity: 0.85;
+  z-index: 0;
 }
-.glass-btn-border-light::before,
-.glass-btn-border-light::after,
-.glass-btn-sound-styled::before,
-.glass-btn-sound-styled::after { content: ""; position: absolute; left: 0; width: 46%; opacity: 0; pointer-events: none; animation: edge-top 5.6s linear infinite; }
-.glass-btn-border-light::before { top: 0; height: 50%; background: radial-gradient(50% 170% at 50% 0, #ffffff 0%, #c9f4ff 22%, rgba(70, 215, 255, 0.85) 48%, rgba(0, 210, 255, 0) 100%); }
-.glass-btn-border-light::after { bottom: 0; height: 50%; background: radial-gradient(50% 170% at 50% 100%, #ffffff 0%, #c9f4ff 22%, rgba(70, 215, 255, 0.85) 48%, rgba(0, 210, 255, 0) 100%); animation-direction: reverse; }
-/* its halo in the water around the button */
-.glass-btn-sound-styled::before,
-.glass-btn-sound-styled::after { z-index: 0; height: 46px; background: radial-gradient(closest-side, rgba(80, 212, 255, 0.50), rgba(60, 170, 255, 0.16) 55%, rgba(60, 170, 255, 0)); }
-.glass-btn-sound-styled::before { top: -23px; }
-.glass-btn-sound-styled::after { bottom: -23px; animation-direction: reverse; }
-@keyframes edge-top { 0% { transform: translateX(-62%); opacity: 0; } 6% { opacity: 1; } 46% { opacity: 1; } 54% { transform: translateX(180%); opacity: 0; } 100% { transform: translateX(180%); opacity: 0; } }
-@keyframes edge-drift { to { background-position: -200% 0; } }
-
-/* small round buttons keep the turning ring, it is even there */
-.ctl .glass-btn-border-light { inset: auto; top: 50%; left: 50%; width: 160%; aspect-ratio: 1; background: conic-gradient(from 0deg, rgba(0, 210, 255, 0.25), #e8fbff 22%, #46d7ff 38%, rgba(158, 140, 255, 0.45) 65%, rgba(0, 210, 255, 0.25)); animation: border-ring-spin 4s linear infinite; }
-.ctl .glass-btn-border-light::before, .ctl .glass-btn-border-light::after, .ctl.glass-btn-sound-styled::before, .ctl.glass-btn-sound-styled::after { display: none; }
+.glass-btn-sound-styled:hover::before { opacity: 1; }
 
 .glass-btn-sound-styled:hover .glass-btn-border-light { opacity: 1; }
 
@@ -530,13 +446,9 @@ html.lenis body {
 /* Glass background content overlay inside the animated border */
 .glass-btn-sound-content {
   position: relative;
-  background: linear-gradient(
-    135deg, 
-    rgba(0, 180, 255, 0.12) 0%, 
-    rgba(10, 25, 45, 0.22) 100%
-  ); /* Translucent brand blue/cyan glass tint to mask browser backdrop-filter render lag */
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
+  background: linear-gradient(135deg, rgba(10, 50, 88, 0.68), rgba(8, 22, 46, 0.72)); /* 70% glass: the water behind shows through a little */
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   will-change: opacity; /* Keep GPU layer active only for opacity transitions, preventing backdrop-filter breakage */
   padding: 0.9rem clamp(1.2rem, 5vw, 2.8rem);
   border-radius: 9999px;
@@ -581,11 +493,7 @@ html.lenis body {
 }
 
 .glass-btn-sound-styled:hover .glass-btn-sound-content {
-  background: linear-gradient(
-    135deg, 
-    rgba(0, 180, 255, 0.18) 0%, 
-    rgba(10, 25, 45, 0.30) 100%
-  );
+  background: linear-gradient(135deg, rgba(12, 60, 104, 0.70), rgba(10, 28, 56, 0.74));
   box-shadow: 
     inset 0 2px 3px rgba(255, 255, 255, 0.45),
     inset 1px 1px 1px rgba(255, 255, 255, 0.2),
@@ -908,10 +816,10 @@ html.lenis body {
 /* phones: no live blurs or blend layers over the moving scene, they make iPhones flicker */
 @media(pointer:coarse) {
 #tunnel .glass-btn-sound-content { backdrop-filter:none!important;-webkit-backdrop-filter:none!important }
-#tunnel .view-all .glass-btn-sound-content { background:linear-gradient(135deg,rgba(12,60,96,.62),rgba(8,20,40,.72))!important;will-change:auto!important }
+#tunnel .view-all .glass-btn-sound-content { background:linear-gradient(135deg,rgba(10,50,88,.68),rgba(8,22,46,.72))!important;will-change:auto!important }
 }
 @media(prefers-reduced-motion:reduce) {
-.hero-glow-text, .glass-btn-border-light, .glass-btn-border-light::before, .glass-btn-border-light::after, .glass-btn-sound-styled::before, .glass-btn-sound-styled::after { animation:none!important }
+.hero-glow-text { animation:none!important }
 #tunnel #ask { transform:none!important;transition:none!important }
 #tunnel .panel { transform:none }
 }

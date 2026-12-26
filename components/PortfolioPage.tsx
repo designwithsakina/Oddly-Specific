@@ -11,6 +11,7 @@ import CornerLogo from "@/components/CornerLogo";
 import ProjectsSection from "@/components/ProjectsSection";
 import ServicesSection from "@/components/ServicesSection";
 import SoundToggle from "@/components/SoundToggle";
+import { edges } from "@/lib/edge";
 import SplashScreen from "@/components/SplashScreen";
 import MantaRayCursor from "@/components/MantaRayCursor";
 import SparkleCursor from "@/components/SparkleCursor";
@@ -42,6 +43,7 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
   // where home and about pick up: the mountains, the waterfall, or asleep if the visit starts further down
   const [openingStart, setOpeningStart] = useState<number | null | undefined>(undefined);
 
+  useEffect(() => edges(), []); // the flowing light on every button
   useEffect(() => {
     // a reload further down skips the splash and wakes up in the same place
     const at = startsAt();

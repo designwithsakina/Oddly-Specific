@@ -93,11 +93,7 @@ export default function SoundToggle() {
       )}
 
       <div className={`sound-toggle-wrap ${playing ? "active" : ""}`}>
-        {/* Outer bloom glow — two offset radial blobs that rotate */}
-        <span className="sound-glow-orb orb-1" />
-        <span className="sound-glow-orb orb-2" />
-
-        {/* The spinning light ring */}
+        {/* the flowing edge, the same light as every button (lib/edge.js) */}
         <span className="sound-light-ring" />
 
         {/* Main glass button */}
