@@ -28,6 +28,20 @@ interface ServiceCardProps {
   onOpen?: () => void;
 }
 
+/** The dark, painted at a sixth of the size of the screen. Every opening is a soft round stamp taken out of it. */
+const SOFT = { wide: [[0, 1], [0.36, 1], [0.53, 0.9], [0.69, 0.5], [0.85, 0.1], [1, 0]], near: [[0, 0.9], [0.26, 0.8], [0.52, 0.5], [0.78, 0.14], [1, 0]], ring: [[0, 0.8], [0.72, 1], [0.9, 0.8], [1, 0]] };
+type Hole = [number, number, number, keyof typeof SOFT, number];
+const stamps: Partial<Record<keyof typeof SOFT, HTMLCanvasElement>> = {};
+const stamp = (kind: keyof typeof SOFT) => (stamps[kind] ??= (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d")!, g = x.createRadialGradient(128, 128, 0, 128, 128, 128); SOFT[kind].forEach(([at, a]) => g.addColorStop(at, `rgba(0,0,0,${a})`)); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return c; })());
+function paintDark(canvas: HTMLCanvasElement, w: number, h: number, dark: number, holes: Hole[]) {
+  const W = Math.ceil(w / 6), H = Math.ceil(h / 6), c = canvas.getContext("2d")!;
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  const kx = W / w, ky = H / h;
+  c.globalAlpha = 1; c.globalCompositeOperation = "copy"; c.fillStyle = `rgba(4,4,12,${dark.toFixed(4)})`; c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = "destination-out";
+  for (const [x, y, rad, kind, k] of holes) { c.globalAlpha = Math.min(1, k); c.drawImage(stamp(kind), (x - rad) * kx, (y - rad) * ky, rad * 2 * kx, rad * 2 * ky); }
+}
+
 /** The name on a card. It unscrambles the way it did on the original cards: when the jellyfish reaches it, and again when the card turns over. */
 const CHARS = "!<>-_\\/[]{}=+*^?#";
 function CardName({ text, className = "", live = false }: { text: string; className?: string; live?: boolean }) {
@@ -195,7 +209,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
   const vRef2 = useRef<HTMLVideoElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const blurPatchRef = useRef<HTMLDivElement>(null);
-  const vignetteRef = useRef<any>(null);
+  const darkRef = useRef<HTMLCanvasElement>(null);
   const cardsContainerRef = useRef<HTMLDivElement>(null);
   const bottomTextRef = useRef<HTMLDivElement>(null);
   const seaRef = useRef<HTMLDivElement>(null);
@@ -468,9 +482,6 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
           c.card.style.setProperty("--wy", (jy - c.y).toFixed(0) + "px");
           c.card.style.setProperty("--wr", front.toFixed(0) + "px");
           c.card.style.setProperty("--wa", shine.toFixed(3));
-          // every card has its own opening in the dark, so nothing jumps from one to the next
-          const hole = vignetteRef.current?.querySelector(`#card-spot-${i}`);
-          if (hole) { hole.setAttribute("cx", String(c.x + c.w / 2)); hole.setAttribute("cy", String(c.y + c.h / 2)); hole.setAttribute("fill-opacity", (c.k * c.pop).toFixed(3)); }
         });
       } else if (services.route) services.route = null;
 
@@ -480,46 +491,25 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         bottomTextRef.current.style.display = finalBottomOpacity > 0.005 ? "flex" : "none";
       }
 
-      if (vignetteRef.current) {
-        const finalVignetteOpacity = vignetteOpacity * (1 - darkOut);
-        vignetteRef.current.style.opacity = String(finalVignetteOpacity);
-        vignetteRef.current.style.display = finalVignetteOpacity > 0.005 ? "block" : "none";
-
-        // Calculate spotlight pixel coordinates from normalized pointer
-        const w = typeof window !== "undefined" ? window.innerWidth : 1920;
-        const h = typeof window !== "undefined" ? window.innerHeight : 1080;
+      if (darkRef.current) {
+        const canvas = darkRef.current, finalVignetteOpacity = vignetteOpacity * (1 - darkOut);
+        canvas.style.opacity = String(finalVignetteOpacity);
+        canvas.style.display = finalVignetteOpacity > 0.005 ? "block" : "none";
+        const w = window.innerWidth, h = window.innerHeight;
         // touched: the dark opens with the ring as it travels, stays lifted for a breath, and settles back slowly
         const since = services.ring >= 0 ? services.ring * 1.7 : Math.max(1.7, (now - services.flash) / 1000), lifted = since > 0.95 && since < 2.6, away = Math.hypot(w, h);
         shade.current = damp(shade.current, lifted ? 0.34 : 1, lifted ? 3 : 0.8, dt);
-        const ring = vignetteRef.current.querySelector("#ring-spot");
-        if (ring) {
-          ring.setAttribute("cx", String(services.x * w)); ring.setAttribute("cy", String(services.y * h));
-          ring.setAttribute("r", (since > 0 && since < 2.2 ? 0.575 * away * (1 - Math.pow(1 - Math.min(1, since / 1.7), 1.7)) * 1.1 + 1 : 0).toFixed(0));
-          ring.setAttribute("fill-opacity", since > 0 && since < 2.2 ? (0.72 * smoothstep(0, 0.2, since) * (1 - smoothstep(1.0, 2.1, since))).toFixed(3) : "0");
-        }
-        const base = window.innerWidth <= 700 ? 0.56 : 1, dark = shade.current * (base + (1 - base) * lightOut); // phones are lighter, until the light goes out
-        vignetteRef.current.style.fillOpacity = dark < 0.995 ? dark.toFixed(3) : "";
-        const spotX = ((pointer.x + 1) / 2) * w;
-        const spotY = ((1 - pointer.y) / 2) * h;
-
-        // Promote to hardware-accelerated layer to stack correctly
-        vignetteRef.current.style.transform = `translate3d(0, 0, 0)`;
-
-        // Update the SVG circle coordinates in the mask
         // the light in the middle is hers, so it goes where she goes
         const L = lamp.current, tx = services.on ? services.x : 0.5, ty = services.on ? services.y : 0.5;
         L.x = damp(L.x, tx, 3, dt); L.y = damp(L.y, ty, 3, dt);
-        const herSpot = vignetteRef.current.querySelector("#her-spot");
-        if (herSpot) {
-          herSpot.setAttribute("cx", String(L.x * w));
-          herSpot.setAttribute("cy", String(L.y * h));
-          herSpot.setAttribute("r", (350 * (1 - lightOut)).toFixed(1));
-        }
-        const mouseSpot = vignetteRef.current.querySelector("#mouse-spot");
-        if (mouseSpot) {
-          mouseSpot.setAttribute("cx", String(spotX));
-          mouseSpot.setAttribute("cy", String(spotY));
-          mouseSpot.setAttribute("r", (230 * (1 - lightOut)).toFixed(1));
+        if (finalVignetteOpacity > 0.005) {
+          const base = w <= 700 ? 0.56 : 1, dark = shade.current * (base + (1 - base) * lightOut); // phones are lighter, until the light goes out
+          const open = (x: number, y: number, rad: number, kind: keyof typeof SOFT, k: number) => { if (rad > 1 && k > 0.004) holes.push([x, y, rad, kind, k]); }, holes: Hole[] = [];
+          open(L.x * w, L.y * h, 350 * (1 - lightOut), "wide", 1); // bright around the jellyfish, wherever she is
+          if (!services.deck) lit.current.forEach((c) => open(c.x + c.w / 2, c.y + c.h / 2, 250, "near", c.k * c.pop)); // over each card, as much as it is lit. Each has its own, so nothing jumps
+          if (since > 0 && since < 2.2) open(services.x * w, services.y * h, 0.575 * away * (1 - Math.pow(1 - Math.min(1, since / 1.7), 1.7)) * 1.1 + 1, "ring", 0.72 * smoothstep(0, 0.2, since) * (1 - smoothstep(1.0, 2.1, since)));
+          open(((pointer.x + 1) / 2) * w, ((1 - pointer.y) / 2) * h, 230 * (1 - lightOut), "near", 1); // and under the cursor
+          paintDark(canvas, w, h, 0.95 * dark, holes);
         }
       }
 
@@ -675,42 +665,8 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         </span>
       </div>
 
-      {/* Fullscreen vignette overlay rendered on top of the cards to shade them near the corners */}
-      <svg
-        ref={vignetteRef}
-        className="services-dark fixed inset-0 pointer-events-none w-full h-full"
-        style={{
-          zIndex: 48,
-          display: "none",
-          opacity: 0,
-        }}
-      >
-        <defs>
-          {/* soft openings. Gradients, not live blurs: the same look, and far less work for the device */}
-          <radialGradient id="soft-wide"><stop offset="0.36" stopColor="#000" /><stop offset="0.53" stopColor="#000" stopOpacity="0.9" /><stop offset="0.69" stopColor="#000" stopOpacity="0.5" /><stop offset="0.85" stopColor="#000" stopOpacity="0.1" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
-          <radialGradient id="soft-near"><stop offset="0" stopColor="#000" stopOpacity="0.9" /><stop offset="0.26" stopColor="#000" stopOpacity="0.8" /><stop offset="0.52" stopColor="#000" stopOpacity="0.5" /><stop offset="0.78" stopColor="#000" stopOpacity="0.14" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
-          <radialGradient id="soft-ring"><stop offset="0" stopColor="#000" stopOpacity="0.8" /><stop offset="0.72" stopColor="#000" /><stop offset="0.9" stopColor="#000" stopOpacity="0.8" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
-          <mask id="spotlight-mask">
-            {/* The white background keeps the overlay visible (opaque black) */}
-            <rect width="100%" height="100%" fill="white" />
-            {/* This circle keeps the water bright around the jellyfish, wherever she is */}
-            <circle id="her-spot" cx="50%" cy="50%" r="350" fill="url(#soft-wide)" />
-            {/* These open the dark over each card, as much as it is lit */}
-            {[0, 1, 2, 3, 4, 5].map((i) => <circle key={i} id={`card-spot-${i}`} cx="-500" cy="-500" r="250" fill="url(#soft-near)" fillOpacity="0" />)}
-            {/* and this one is her ring of light, going out through the water */}
-            <circle id="ring-spot" cx="-500" cy="-500" r="0" fill="url(#soft-ring)" fillOpacity="0" />
-            {/* The dynamic mouse circle cuts a transparent spotlight under the cursor to reveal the cards */}
-            <circle id="mouse-spot" cx="-500" cy="-500" r="230" fill="url(#soft-near)" />
-          </mask>
-        </defs>
-        {/* The shaded overlay rect */}
-        <rect
-          width="100%"
-          height="100%"
-          fill="rgba(4, 4, 12, 0.95)"
-          mask="url(#spotlight-mask)"
-        />
-      </svg>
+      {/* The dark over everything, with soft openings of light in it. Small, and stretched over the screen: it is all soft, so it looks the same and costs almost nothing */}
+      <canvas ref={darkRef} aria-hidden className="services-dark fixed inset-0 pointer-events-none w-full h-full" style={{ zIndex: 48, display: "none", opacity: 0 }} />
 
       {/* Services text overlay container */}
       <div

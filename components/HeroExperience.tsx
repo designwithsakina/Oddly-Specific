@@ -31,7 +31,7 @@ export default function HeroExperience({ video1, video2 }: HeroExperienceProps) 
       <div className="fixed inset-0 bg-[#0a0916] pointer-events-none" style={{ zIndex: 0 }} />
 
       {/* 3D Canvas stage (transparent background, overlays on top of video backgrounds) */}
-      <div id="webgl-canvas-container" className="fixed inset-0 pointer-events-none" style={{ zIndex: 3, willChange: "filter, transform", transform: "translate3d(0, 0, 0)" }}>
+      <div id="webgl-canvas-container" className="fixed inset-0 pointer-events-none" style={{ zIndex: 3, visibility: resting ? "hidden" : "visible", willChange: "filter, transform", transform: "translate3d(0, 0, 0)" }}>
         <Canvas
           frameloop={resting ? "never" : "always"}
           dpr={[1, typeof window !== "undefined" && window.matchMedia(PHONE).matches ? 1.25 : 1.5]}

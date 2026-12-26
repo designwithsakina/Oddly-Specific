@@ -103,7 +103,7 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
         {/* fixed WebGL stage + typographic overlay */}
         {webglSupported && above && <HeroExperience video1={video1} video2={video2} />}
         {webglSupported && hasMouse && above && <SmokeyCursor />}
-        {webglSupported && <ServicesExperience />}
+        {webglSupported && hasMouse && <ServicesExperience />}
         <HeroOverlay isAboutRoute={isAboutRoute || isWorkRoute || isServicesRoute || isTestimonialsRoute || isDeepRoute} />
         {openingStart !== undefined && <Opening start={openingStart} />}
         {webglSupported && <Tunnel />}

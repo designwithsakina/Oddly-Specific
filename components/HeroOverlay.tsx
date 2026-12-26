@@ -41,10 +41,11 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
     const again = () => { if (reduce) return; gsap.killTweensOf(items); gsap.set(items, { yPercent: 130, opacity: 0 }); setTimeout(rise, 700); };
     window.addEventListener("opening-again", again);
 
-    let raf = 0;
+    let raf = 0, rippled = 0, seen = true; const touch = window.matchMedia("(pointer:coarse)").matches;
     const tick = () => {
       if (root.current) {
         const textFade = (1 - smoothstep(0.04, 0.4, scroll.hero)) * smoothstep(0.4, 1, opening.reveal);
+        seen = textFade > 0.01;
         root.current.style.opacity = String(textFade);
         root.current.style.transform = `translateY(${-scroll.hero * 50}px)`;
         root.current.style.visibility = textFade > 0.01 ? "visible" : "hidden";
@@ -60,7 +61,8 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
 
       // Animate the SVG liquid filter base frequency for fluid organic motion
       const turb = document.getElementById("liquid-turb");
-      if (turb && !reduce) {
+      if (turb && !reduce && seen && performance.now() - rippled > (touch ? 110 : 0)) {
+        rippled = performance.now();
         const time = Date.now() * 0.0012;
         const baseFreqX = 0.035 + Math.sin(time * 0.6) * 0.008;
         const baseFreqY = 0.11 + Math.cos(time * 0.9) * 0.025;

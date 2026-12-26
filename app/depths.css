@@ -12,7 +12,7 @@
 :where(#cards-room) h1{margin:0 0 10px;font:300 clamp(32px,4.4vw,56px)/1.08 var(--font-display),Georgia,serif;letter-spacing:-.01em;text-wrap:balance}
 :where(#cards-room) header p{margin:0 auto;max-width:44ch}:where(#cards-room) header h1+p{font-weight:500}:where(#cards-room) header h1+p+p{font-size:14px;font-weight:300;letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
 /* the deck's movement: sizes, offsets and timings from TestimonialsBlurOverlay.tsx */
-:where(#cards-room) #view{position:fixed;inset:0;animation:cards-room-enter 2s cubic-bezier(.65,0,.35,1) both}@keyframes cards-room-enter{from{opacity:0;transform:scale(.85);filter:blur(15px)}}
+:where(#cards-room) #view{position:fixed;inset:0;animation:cards-room-enter 2s cubic-bezier(.65,0,.35,1) backwards}@keyframes cards-room-enter{from{opacity:0;transform:scale(.85);filter:blur(15px)}}
 /* cards melt away only along the very top and bottom of the screen: the mask from TestimonialsBlurOverlay.tsx */
 :where(#cards-room) #deck{position:absolute;inset:0;overflow:hidden;display:flex;justify-content:center;gap:5.2vw;padding-top:46vh;-webkit-mask-image:linear-gradient(to bottom,transparent 2%,#fff 14%,#fff 86%,transparent 98%);mask-image:linear-gradient(to bottom,transparent 2%,#fff 14%,#fff 86%,transparent 98%)}
 :where(#cards-room) .col{display:flex;flex-direction:column;gap:5.2vh;height:max-content;width:clamp(100px,11.5vw,190px);transition:transform .8s cubic-bezier(.16,1,.3,1);will-change:transform}

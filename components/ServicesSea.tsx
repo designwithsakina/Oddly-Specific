@@ -35,7 +35,7 @@ export default function ServicesSea() {
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const ms = now - last;
-      const s = scroll.raw / window.innerHeight - 5.2, here = !tunnel.active && s > 16 && s < 22.2;
+      const s = scroll.raw / window.innerHeight - 5.2, here = !tunnel.active && s > 16 && s < 21.96; // by the time you are at the cards the sharks cover her
       // big screens get her ready while you are in the tunnel. phones wait until you are on your way
       if (here || (!lite && tunnel.active && tunnel.show > 0.99)) build();
       if (!here) { was = false; last = now; services.on = false; if (sea && (lite || !tunnel.active) && (idle += ms) > 4000) drop(); return; }
