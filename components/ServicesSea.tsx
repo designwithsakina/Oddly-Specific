@@ -49,7 +49,7 @@ export default function ServicesSea() {
     };
     raf = requestAnimationFrame(tick);
 
-    const move = (e: PointerEvent) => { if (was) sea?.move(e); }, down = (e: PointerEvent) => { if (!was || (e.target as HTMLElement).closest?.(".shell-menu, .corner-logo, button")) return; if (sea?.tap(e)) { services.flash = performance.now(); services.ring = 0; } }, up = (e: PointerEvent) => { if (e.pointerType !== "mouse") sea?.away(); }, away = () => sea?.away(), size = () => { if (was) sea?.size(); };
+    const move = (e: PointerEvent) => { if (was) sea?.move(e); }, down = (e: PointerEvent) => { if (!was || (e.target as HTMLElement).closest?.(".shell-menu, button")) return; if (sea?.tap(e)) { services.flash = performance.now(); services.ring = 0; } }, up = (e: PointerEvent) => { if (e.pointerType !== "mouse") sea?.away(); }, away = () => sea?.away(), size = () => { if (was) sea?.size(); };
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerdown", down, { passive: true });
     window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);

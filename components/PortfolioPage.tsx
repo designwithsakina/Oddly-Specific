@@ -7,7 +7,6 @@ import HeroOverlay from "@/components/HeroOverlay";
 import SmokeyCursor from "@/components/SmokeyCursor";
 import Tunnel from "@/components/Tunnel";
 import ShellMenu from "@/components/ShellMenu";
-import CornerLogo from "@/components/CornerLogo";
 import ProjectsSection from "@/components/ProjectsSection";
 import ServicesSection from "@/components/ServicesSection";
 import SoundToggle from "@/components/SoundToggle";
@@ -108,7 +107,6 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
         <HeroOverlay isAboutRoute={isAboutRoute || isWorkRoute || isServicesRoute || isTestimonialsRoute || isDeepRoute} />
         {openingStart !== undefined && <Opening start={openingStart} />}
         {webglSupported && <Tunnel />}
-        <CornerLogo />
         <ProjectsSection isWorkRoute={isWorkRoute} setVideo1={setVideo1} setVideo2={setVideo2} />
         <ServicesSection isServicesRoute={isServicesRoute} />
         <TestimonialsSection />

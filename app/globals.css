@@ -698,10 +698,6 @@ html.lenis body {
 @media (max-width: 700px) { .opening-stairs { padding-top: 54vh; } .opening-water { padding-bottom: 18vh; } }
 
 /* ---- the logo in the corner, from the water onwards ---- */
-.corner-logo { position: fixed; z-index: 90; top: clamp(16px, 3vh, 30px); left: clamp(16px, 2.4vw, 32px); padding: 0; border: 0; background: none; cursor: pointer; }
-.corner-logo img { display: block; width: clamp(84px, 7.4vw, 118px); height: auto; filter: drop-shadow(0 4px 14px rgba(3, 3, 15, 0.7)); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s; }
-.corner-logo:hover img { transform: scale(1.06); filter: drop-shadow(0 4px 14px rgba(3, 3, 15, 0.7)) drop-shadow(0 0 18px rgba(180, 80, 255, 0.35)); }
-.corner-logo:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.6); outline-offset: 8px; border-radius: 6px; }
 
 
 /* ---- splash: the night sky and clouds of the home screen itself, with nothing else to load ---- */
@@ -712,61 +708,59 @@ html.lenis body {
 .splash[data-leaving] .splash-words { opacity: 0; transform: scale(1.06); }
 .splash[data-leaving] .splash-shade { opacity: 0; }
 
-/* ---- the shell menu (components/ShellMenu.tsx) ---- */
+.page-fog { position: fixed; inset: 0; z-index: 120; width: 100%; height: 100%; pointer-events: auto; }
+/* ---- the oyster menu (components/ShellMenu.tsx). It moves everything from script; here is only how it looks ---- */
 .shell-menu { position: fixed; z-index: 130; left: 0; top: 0; width: 0; height: 0; --x: 0px; --y: 0px; --lean: 0deg; transition: opacity 0.8s 0.3s; }
 .splash-active .shell-menu { opacity: 0 !important; pointer-events: none; visibility: hidden; }
-.shell-bob { position: absolute; left: 0; top: 0; width: 0; height: 0; transform: translate3d(var(--x), var(--y), 0) rotate(var(--lean)); transition: transform 0.95s cubic-bezier(0.22, 1, 0.3, 1); }
-.shell-menu.carried .shell-bob { transition: none; }
-.shell-menu[data-open] .shell-bob { transform: translate3d(50vw, calc(50dvh + 6px), 0); }
-.shell-body { position: absolute; width: var(--d); height: var(--d); left: calc(var(--d) / -2); top: calc(var(--d) / -2); transform: scale(var(--k)) rotate(-14deg); transition: transform 0.95s cubic-bezier(0.22, 1, 0.3, 1); perspective: 1100px; }
-.shell-menu:not([data-open]):hover .shell-body { transform: scale(calc(var(--k) * 1.1)) rotate(-4deg); transition-duration: 0.6s; }
-.shell-menu[data-open] .shell-body { transform: none; animation: shell-unwind 1.15s cubic-bezier(0.16, 1, 0.3, 1); }
-@keyframes shell-unwind { from { transform: scale(var(--k)) rotate(-210deg); } }
-.shell-tilt { position: absolute; inset: 0; --rx: 0deg; --ry: 0deg; --sx: 50%; --sy: 50%; }
-.shell-menu[data-open] .shell-tilt { transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.35s ease-out; }
-.shell-tilt img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; user-select: none; -webkit-user-drag: none; }
-.shell-dark, .shell-cell, .shell-shine, .shell-halo { opacity: 0; transition: opacity 0.4s; }
-.shell-menu[data-open] .shell-dark { opacity: 1; }
-.shell-small { transition: opacity 0.35s 0.35s; filter: drop-shadow(0 0 calc(5px / var(--k)) rgba(110, 215, 255, 0.55)); }
-.shell-menu[data-open] .shell-small { opacity: 0; transition-delay: 0.05s; filter: none; }
-.shell-menu:not([data-open]) .shell-bob { animation: shell-float 5.5s ease-in-out infinite; }
+.shell-menu img { display: block; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+/* closed: 2.5 shell lengths wide, its hinge a little below the middle */
+.shell-small { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.shell-bob { position: absolute; width: 0; height: 0; transform: rotate(var(--lean)); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); animation: shell-float 5.5s ease-in-out infinite; }
 .shell-menu.carried .shell-bob { animation: none; }
 @keyframes shell-float { 0%, 100% { translate: 0 1.5px; } 50% { translate: 0 -4px; } }
-/* every chamber has its own light. they come on one by one from the heart outwards, and the one you are in stays lit */
-.shell-cell { position: absolute; inset: 0; pointer-events: none; -webkit-tap-highlight-color: transparent; }
-.shell-menu[data-open] .shell-cell { pointer-events: auto; cursor: pointer; animation: shell-wake 0.95s ease-out backwards; }
-@keyframes shell-wake { 0% { opacity: 0; } 35% { opacity: 0.95; } }
-.shell-menu[data-open] .shell-cell[data-here] { opacity: 0.8; }
-.shell-menu[data-open] .shell-cell[data-lit] { opacity: 1; transition-duration: 0.18s; }
-.shell-halo { position: absolute; width: 62%; height: 62%; margin: -31% 0 0 -31%; background: radial-gradient(closest-side, rgba(120, 220, 255, 0.42), rgba(90, 140, 255, 0.14) 55%, rgba(90, 140, 255, 0)); pointer-events: none; transition: opacity 0.6s, left 0.6s cubic-bezier(0.22, 1, 0.3, 1), top 0.6s cubic-bezier(0.22, 1, 0.3, 1); }
-.shell-menu[data-open] .shell-halo { opacity: 1; }
-.shell-shine { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(38% 38% at var(--sx) var(--sy), rgba(255, 246, 252, 0.34), rgba(196, 226, 255, 0.12) 50%, rgba(196, 226, 255, 0)); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
-@media (hover: hover) and (pointer: fine) { .shell-menu[data-open] .shell-shine { opacity: 1; } }
+.shell-bob img { position: absolute; left: -37.5px; top: -42.6px; width: 75px; height: 75px; }
+.shell-small-lid { transform-origin: 50% 56.8%; transform: scaleY(0.80); transition: transform 0.6s cubic-bezier(0.34, 1.5, 0.64, 1); }
+.shell-bob i, .shell-pearl i { position: absolute; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff 0 12%, #eaf6ff 34%, #bcdcff 66%, #9fa6ec); }
+.shell-bob i { left: -6.5px; top: -7px; width: 13px; height: 13px; box-shadow: 0 0 9px rgba(200, 235, 255, 0.95), 0 0 20px rgba(110, 205, 255, 0.55); animation: shell-breathe 4.2s ease-in-out infinite; }
+@keyframes shell-breathe { 50% { box-shadow: 0 0 13px rgba(225, 244, 255, 1), 0 0 30px rgba(110, 205, 255, 0.85); } }
+@media (hover: hover) and (pointer: fine) { .shell-menu:not([data-open]):hover .shell-small-lid { transform: scaleY(1.04); } }
+/* open: one sheet, 2.3 by 1.74 shell lengths, hung from its hinge */
+.shell-body { position: absolute; width: calc(var(--r) * 2.3); height: calc(var(--r) * 1.74); left: calc(var(--r) * -1.15); top: calc(var(--r) * -1.12); transform-origin: 50% 64.368%; will-change: transform; pointer-events: none; }
+.shell-sheet { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 50% 64.368%; pointer-events: none; }
+.shell-flute { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s; pointer-events: none; -webkit-tap-highlight-color: transparent; }
+.shell-menu[data-open] .shell-flute { pointer-events: auto; cursor: pointer; animation: shell-wake 0.9s ease-out backwards; }
+@keyframes shell-wake { 0% { opacity: 0; } 35% { opacity: 0.7; } }
+.shell-menu[data-open] .shell-flute[data-here] { opacity: 0.34; }
+.shell-menu[data-open] .shell-flute[data-lit] { opacity: 0.96; transition-duration: 0.18s; }
 .shell-names { position: absolute; inset: 0; pointer-events: none; }
-.shell-name { position: absolute; padding: 9px 12px; border: 0; background: none; white-space: nowrap; color: rgba(236, 248, 255, 0.86); font: 300 clamp(1.1rem, 1.75vw, 1.6rem)/1.15 var(--font-display), serif; letter-spacing: 0.01em; text-shadow: 0 2px 14px rgba(2, 8, 26, 0.9); opacity: 0; transform: translate(-50%, -50%) translateY(10px); transition: opacity 0.2s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s, text-shadow 0.25s; -webkit-tap-highlight-color: transparent; }
-.shell-name[data-side="left"] { transform: translate(-100%, -50%) translateX(14px); }
-.shell-name[data-side="right"] { transform: translate(0, -50%) translateX(-14px); }
-.shell-menu[data-open] .shell-name { opacity: 1; pointer-events: auto; cursor: pointer; transform: translate(-50%, -50%); transition-duration: 0.6s, 0.9s, 0.25s, 0.25s; }
-.shell-menu[data-open] .shell-name[data-side="left"] { transform: translate(-100%, -50%); }
-.shell-menu[data-open] .shell-name[data-side="right"] { transform: translate(0, -50%); }
-.shell-name[data-hot] { color: #fff; text-shadow: 0 0 18px rgba(130, 225, 255, 0.95), 0 0 42px rgba(80, 180, 255, 0.6); }
+.shell-name { position: absolute; width: min-content; padding: 0; border: 0; background: none; text-align: center; color: #f3fbff; font: 400 clamp(1rem, calc(var(--r) * 0.0465), 1.45rem)/1.14 var(--font-display), serif; letter-spacing: 0.01em; text-shadow: 0 1px 3px rgba(3, 10, 40, 0.95), 0 0 16px rgba(3, 10, 40, 0.85); transition: color 0.25s, text-shadow 0.25s; }
+.shell-name span { display: block; opacity: 0; transform: translateY(12px); transition: opacity 0.25s, transform 0.3s; transition-delay: inherit; }
+.shell-menu[data-open][data-in] .shell-name span { opacity: 1; transform: none; transition: opacity 0.6s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: inherit; }
+.shell-name[data-hot] { color: #04203c; text-shadow: 0 0 12px rgba(235, 250, 255, 0.95), 0 0 3px rgba(235, 250, 255, 0.7); }
 .shell-name[data-here] { font-style: italic; }
-.shell-name:focus-visible { outline: 1.5px solid rgba(180, 235, 255, 0.9); outline-offset: 0; border-radius: 12px; }
-.shell-hinge { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; padding: 0; border: 0; border-radius: 50%; background: none; transform: translate3d(var(--x), var(--y), 0); cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.shell-name:focus-visible { outline: 1.5px solid rgba(220, 245, 255, 0.95); outline-offset: 8px; border-radius: 8px; }
+.shell-menu[data-side] .shell-name { width: max-content; text-align: left; transform-origin: 0 0; font-size: clamp(0.95rem, calc(var(--r) * 0.062), 1.3rem); }
+.shell-menu[data-side] .shell-name span { transform: translateX(-14px); }
+/* the pearl, with the logo in it. While the shell is closed it is the small white light in the corner */
+.shell-pearl { position: absolute; left: 50%; top: 66%; width: calc(var(--r) * 0.54); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: none; cursor: pointer; --logo: 0; --moon: 1; -webkit-tap-highlight-color: transparent; }
+.shell-menu[data-side] .shell-pearl { top: 64.368%; width: calc(var(--r) * 0.45); }
+.shell-menu[data-open] .shell-pearl { pointer-events: auto; }
+.shell-pearl-skin { position: absolute; left: -17.5%; top: -17.5%; width: 135%; height: 135%; transition: filter 0.5s; }
+.shell-pearl-logo { position: absolute; left: 12%; top: 50%; width: 76%; height: auto; transform: translateY(-50%); opacity: var(--logo); }
+.shell-pearl i { inset: 4%; opacity: var(--moon); box-shadow: 0 0 60px rgba(180, 230, 255, 0.9); }
+.shell-pearl:hover .shell-pearl-skin { filter: brightness(1.28); }
+.shell-pearl:focus-visible { outline: 1.5px solid rgba(220, 245, 255, 0.95); outline-offset: 4px; }
+/* what you press: the closed shell, and its cross while it is open */
+.shell-hinge { position: absolute; left: 0; top: 0; width: 72px; height: 64px; margin: -32px 0 0 -36px; padding: 0; border: 0; border-radius: 50%; background: none; transform: translate3d(var(--x), var(--y), 0); cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .carried .shell-hinge { cursor: grabbing; }
-.shell-hinge svg { position: absolute; inset: 20px; width: 24px; height: 24px; fill: none; stroke: rgba(236, 248, 255, 0.9); stroke-width: 1.4; stroke-linecap: round; opacity: 0; transform: rotate(-45deg) scale(0.6); transition: opacity 0.3s, transform 0.6s cubic-bezier(0.22, 1, 0.3, 1); }
+.shell-hinge svg { position: absolute; left: 24px; top: 20px; width: 24px; height: 24px; fill: none; stroke: rgba(236, 248, 255, 0.9); stroke-width: 1.4; stroke-linecap: round; opacity: 0; transform: rotate(-45deg) scale(0.6); transition: opacity 0.3s, transform 0.6s cubic-bezier(0.22, 1, 0.3, 1); }
 .shell-menu[data-open] .shell-hinge { cursor: pointer; }
 .shell-menu[data-open] .shell-hinge svg { opacity: 1; transform: none; transition-delay: 0.25s; }
 .shell-hinge:focus-visible { outline: 1.5px solid rgba(255, 255, 255, 0.8); outline-offset: -4px; }
-.shell-dim { position: fixed; inset: 0; z-index: 129; background: radial-gradient(circle at 50% 50%, rgba(4, 12, 40, 0.90), rgba(2, 6, 20, 0.94)); opacity: 0; visibility: hidden; transition: opacity 0.55s, visibility 0s 0.55s; }
+.shell-dim { position: fixed; inset: 0; z-index: 129; background: radial-gradient(circle at 50% 50%, rgba(4, 12, 40, 0.84), rgba(2, 6, 20, 0.92)); opacity: 0; visibility: hidden; transition: opacity 0.55s, visibility 0s 0.55s; }
 .shell-dim[data-open] { opacity: 1; visibility: visible; transition-delay: 0s; }
-@media (pointer: coarse) { .shell-hinge { cursor: pointer; } .shell-small { filter: none; } }
-@media (max-width: 700px) { .shell-name { font-size: 1.12rem; padding: 10px 8px; } .shell-name[data-long] { white-space: normal; width: min-content; min-width: 6.5em; text-align: left; } .shell-menu[data-open] .shell-bob { transform: translate3d(calc(50vw - 8px), 48dvh, 0); } }
-@media (prefers-reduced-motion: reduce) { .shell-bob, .shell-body, .shell-cell { animation: none !important; } .shell-bob, .shell-body, .shell-name, .shell-halo { transition-duration: 0.01s !important; } }
-
-.page-fog { position: fixed; inset: 0; z-index: 120; width: 100%; height: 100%; pointer-events: auto; }
-@media (pointer: coarse) { .shell-svg, .shell-menu[data-open] .shell-svg { filter: none; } .shell-hinge { cursor: pointer; } .shell-name { font-size: 1.12rem; } }
-@media (prefers-reduced-motion: reduce) { .shell-bob { animation: none !important; } .shell-svg, .shell-rib, .shell-pearl { transition-duration: 0.01s !important; } }
+@media (pointer: coarse) { .shell-hinge { cursor: pointer; } }
+@media (prefers-reduced-motion: reduce) { .shell-bob, .shell-bob i, .shell-flute { animation: none !important; } .shell-name span { transition-duration: 0.01s !important; } }
 
 
 /* ---- the aquarium tunnel (components/Tunnel.tsx), the styles of its own page kept inside its element ---- */
