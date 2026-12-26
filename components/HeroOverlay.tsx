@@ -37,6 +37,10 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
       else rise();
     }
 
+    // round again from Contact: the lines rise as the mountains come back
+    const again = () => { if (reduce) return; gsap.killTweensOf(items); gsap.set(items, { yPercent: 130, opacity: 0 }); setTimeout(rise, 700); };
+    window.addEventListener("opening-again", again);
+
     let raf = 0;
     const tick = () => {
       if (root.current) {
@@ -69,6 +73,7 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("opening-reveal", onReveal);
+      window.removeEventListener("opening-again", again);
     };
   }, []);
 

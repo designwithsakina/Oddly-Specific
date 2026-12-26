@@ -15,57 +15,42 @@ import SplashScreen from "@/components/SplashScreen";
 import MantaRayCursor from "@/components/MantaRayCursor";
 import SparkleCursor from "@/components/SparkleCursor";
 import TestimonialsSection from "@/components/TestimonialsSection";
-import TestimonialsBlurOverlay from "@/components/TestimonialsBlurOverlay";
+import { startsAt } from "@/lib/state";
 
 // WebGL can't server-render — load the stage on the client only.
 const HeroExperience = dynamic(() => import("@/components/HeroExperience"), {
   ssr: false,
 });
 const Opening = dynamic(() => import("@/components/Opening"), { ssr: false });
+const Depths = dynamic(() => import("@/components/Depths"), { ssr: false });
 const ServicesExperience = dynamic(() => import("@/components/ServicesExperience"), {
   ssr: false,
 });
 
-export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isServicesRoute = false, isTestimonialsRoute = false }: { isAboutRoute?: boolean; isWorkRoute?: boolean; isServicesRoute?: boolean; isTestimonialsRoute?: boolean }) {
-  const [showSplash, setShowSplash] = useState(!isAboutRoute && !isWorkRoute && !isServicesRoute && !isTestimonialsRoute);
+export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isServicesRoute = false, isTestimonialsRoute = false, isDeepRoute = false }: { isAboutRoute?: boolean; isWorkRoute?: boolean; isServicesRoute?: boolean; isTestimonialsRoute?: boolean; isDeepRoute?: boolean }) {
+  const [showSplash, setShowSplash] = useState(!isAboutRoute && !isWorkRoute && !isServicesRoute && !isTestimonialsRoute && !isDeepRoute);
   const [hasMouse, setHasMouse] = useState(false); // the custom cursors are for a mouse only, never on phones
   const [webglSupported, setWebglSupported] = useState(true);
   const [video1, setVideo1] = useState<HTMLVideoElement | null>(null);
   const [video2, setVideo2] = useState<HTMLVideoElement | null>(null);
 
-  const [currentSection, setCurrentSection] = useState(() => {
-    return isTestimonialsRoute ? "testimonials" : isServicesRoute ? "services" : isWorkRoute ? "work" : isAboutRoute ? "about" : "home";
+  const [currentSection, setCurrentSection] = useState<string>(() => {
+    return isTestimonialsRoute ? "testimonials" : isServicesRoute ? "services" : isWorkRoute ? "work" : isAboutRoute ? "about" : isDeepRoute ? "designer" : "home";
   });
+  const above = ["home", "about", "work"].includes(currentSection); // the stage of the work section and the fog cursor rest below it
 
   // where home and about pick up: the mountains, the waterfall, or asleep if the visit starts further down
   const [openingStart, setOpeningStart] = useState<number | null | undefined>(undefined);
 
   useEffect(() => {
-    // Check if the user was already scrolled past the home/splash section before reload
-    const wasScrolled = sessionStorage.getItem("wasScrolled") === "true" || isAboutRoute;
-    const wasWorkScrolled = sessionStorage.getItem("wasWorkScrolled") === "true" || isWorkRoute;
-    const wasServicesScrolled = sessionStorage.getItem("wasServicesScrolled") === "true" || isServicesRoute;
-    const wasTestimonialsScrolled = sessionStorage.getItem("wasTestimonialsScrolled") === "true" || isTestimonialsRoute;
-    if (wasScrolled || wasWorkScrolled || wasServicesScrolled || wasTestimonialsScrolled) {
+    // a reload further down skips the splash and wakes up in the same place
+    const at = startsAt();
+    if (at !== "home") {
       setShowSplash(false);
       document.documentElement.classList.remove("splash-active");
     }
-
-    // Set correct initial section on client after hydration
-    const isTestimonials = window.location.pathname === "/testimonials" || sessionStorage.getItem("wasTestimonialsScrolled") === "true";
-    const isServices = window.location.pathname === "/services" || sessionStorage.getItem("wasServicesScrolled") === "true";
-    const isWork = window.location.pathname === "/work" || sessionStorage.getItem("wasWorkScrolled") === "true";
-    const isAbout = window.location.pathname === "/about" || sessionStorage.getItem("wasScrolled") === "true";
-    setOpeningStart(isTestimonials || isServices || isWork ? null : isAbout ? Math.max(6, Number(sessionStorage.getItem("openingStop")) || 6) : 0);
-    if (isTestimonials) {
-      setCurrentSection("testimonials");
-    } else if (isServices) {
-      setCurrentSection("services");
-    } else if (isWork) {
-      setCurrentSection("work");
-    } else if (isAbout) {
-      setCurrentSection("about");
-    }
+    setOpeningStart(at === "home" ? 0 : at === "about" ? Math.max(6, Number(sessionStorage.getItem("openingStop")) || 6) : null);
+    setCurrentSection(at);
 
     const hasWebGL = () => {
       try {
@@ -110,17 +95,17 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
       
       <SmoothScroll>
         {/* fixed WebGL stage + typographic overlay */}
-        {webglSupported && currentSection !== "services" && <HeroExperience video1={video1} video2={video2} />}
-        {webglSupported && hasMouse && currentSection !== "services" && <SmokeyCursor />}
+        {webglSupported && above && <HeroExperience video1={video1} video2={video2} />}
+        {webglSupported && hasMouse && above && <SmokeyCursor />}
         {webglSupported && <ServicesExperience />}
-        <HeroOverlay isAboutRoute={isAboutRoute || isWorkRoute || isServicesRoute || isTestimonialsRoute} />
+        <HeroOverlay isAboutRoute={isAboutRoute || isWorkRoute || isServicesRoute || isTestimonialsRoute || isDeepRoute} />
         {openingStart !== undefined && <Opening start={openingStart} />}
         {webglSupported && <Tunnel />}
         <CornerLogo />
         <ProjectsSection isWorkRoute={isWorkRoute} setVideo1={setVideo1} setVideo2={setVideo2} />
         <ServicesSection isServicesRoute={isServicesRoute} />
-        <TestimonialsSection isTestimonialsRoute={isTestimonialsRoute} />
-        <TestimonialsBlurOverlay />
+        <TestimonialsSection />
+        {webglSupported && <Depths />}
         {hasMouse && <MantaRayCursor isWorkRoute={isWorkRoute} />}
         {hasMouse && <SparkleCursor isServicesRoute={isServicesRoute} />}
         {!showSplash && <SoundToggle />}
@@ -128,7 +113,7 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
 
         <main className="relative z-40">
           {/* the scroll length of the page. The first 5.2 screens belong to the opening, which plays in place */}
-          <div className="min-h-[4720vh] pointer-events-none" aria-hidden />
+          <div className="min-h-[3140vh] pointer-events-none" aria-hidden />
         </main>
       </SmoothScroll>
     </>

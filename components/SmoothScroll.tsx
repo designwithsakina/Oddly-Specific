@@ -2,7 +2,10 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { opening, tunnel, scroll, pointer, clamp01, HERO_SCROLL_VH } from "@/lib/state";
+import { opening, inPlace, startsAt, STARTS, scroll, pointer, clamp01, HERO_SCROLL_VH } from "@/lib/state";
+import { whereAmI } from "@/lib/journey";
+
+const KEYS: Record<string, string> = { about: "wasScrolled", work: "wasWorkScrolled", services: "wasServicesScrolled", testimonials: "wasTestimonialsScrolled", designer: "wasDesignerScrolled" };
 
 /**
  * Wraps the app in Lenis smooth scrolling and feeds two global signals into
@@ -14,23 +17,9 @@ import { opening, tunnel, scroll, pointer, clamp01, HERO_SCROLL_VH } from "@/lib
  */
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    const isAboutPath = typeof window !== "undefined" && window.location.pathname === "/about";
-    const isWorkPath = typeof window !== "undefined" && window.location.pathname === "/work";
-    const isServicesPath = typeof window !== "undefined" && window.location.pathname === "/services";
-    const isTestimonialsPath = typeof window !== "undefined" && window.location.pathname === "/testimonials";
-
-    const wasScrolled = typeof window !== "undefined" && (sessionStorage.getItem("wasScrolled") === "true" || isAboutPath);
-    const wasWorkScrolled = typeof window !== "undefined" && (sessionStorage.getItem("wasWorkScrolled") === "true" || isWorkPath);
-    const wasServicesScrolled = typeof window !== "undefined" && (sessionStorage.getItem("wasServicesScrolled") === "true" || isServicesPath);
-    const wasTestimonialsScrolled = typeof window !== "undefined" && (sessionStorage.getItem("wasTestimonialsScrolled") === "true" || isTestimonialsPath);
-
-    // Configure manual scroll restoration to prevent browser default scroll jumps
-    if (typeof window !== "undefined") {
-      window.history.scrollRestoration = "manual";
-      if (!wasScrolled && !wasWorkScrolled && !wasServicesScrolled && !wasTestimonialsScrolled) {
-        window.scrollTo(0, window.innerHeight * 5.2); // the opening plays while the page waits here
-      }
-    }
+    const from = startsAt();
+    window.history.scrollRestoration = "manual"; // no jumps from the browser itself
+    if (from === "home") window.scrollTo(0, window.innerHeight * 5.2); // the opening plays while the page waits here
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -44,26 +33,11 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     });
     scroll.lenisInstance = lenis;
 
-    // Manually restore scroll position if we reloaded on the About page, Work page, Services page, or Testimonials page
-    if (wasTestimonialsScrolled) {
-      const savedPos = parseFloat(sessionStorage.getItem("testimonialsScrollPosition") || "0");
-      const vh = window.innerHeight;
-      const targetPos = savedPos > 0 ? savedPos : vh * 27.2;
-      lenis.scrollTo(targetPos, { immediate: true });
-    } else if (wasServicesScrolled) {
-      const savedPos = parseFloat(sessionStorage.getItem("servicesScrollPosition") || "0");
-      const vh = window.innerHeight;
-      const targetPos = savedPos > 0 ? savedPos : vh * 23.2;
-      lenis.scrollTo(targetPos, { immediate: true });
-    } else if (wasWorkScrolled) {
-      const savedPos = parseFloat(sessionStorage.getItem("workScrollPosition") || "0");
-      const vh = window.innerHeight;
-      const targetPos = savedPos > 0 ? savedPos : vh * 10.2; // the tunnel
-      lenis.scrollTo(targetPos, { immediate: true });
-    } else {
-      lenis.scrollTo(window.innerHeight * 5.2, { immediate: true, force: true });
-    }
+    // Reloaded further down: back to the same place
+    const saved = from === "services" ? parseFloat(sessionStorage.getItem("servicesScrollPosition") || "0") : 0;
+    lenis.scrollTo(saved > 0 ? saved : STARTS[from] * window.innerHeight, { immediate: true, force: true });
 
+    let here = "", kept = -1e9;
     const onScroll = () => {
       scroll.raw = lenis.scroll;
       const vh = window.innerHeight;
@@ -90,65 +64,20 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       const section5Span = 15.5 * vh;
       scroll.section5 = clamp01((lenis.scroll - section5Start) / section5Span);
 
-      // Save scroll state and position in sessionStorage to detect refresh on scrolled sections
-      // Also update the browser URL dynamically as the user scrolls between sections.
-      if (typeof window !== "undefined") {
-        const where = opening.active ? (opening.stop >= 6 ? section2Start : 0) : lenis.scroll;
-        if (where >= section5Start) {
-          sessionStorage.setItem("wasTestimonialsScrolled", "true");
-          sessionStorage.setItem("testimonialsScrollPosition", String(lenis.scroll));
-          sessionStorage.setItem("wasServicesScrolled", "false");
-          sessionStorage.setItem("wasWorkScrolled", "false");
-          sessionStorage.setItem("wasScrolled", "false");
-          if (window.location.pathname !== "/testimonials") {
-            window.history.replaceState(null, "", "/testimonials");
-            window.dispatchEvent(new CustomEvent("section-changed", { detail: "testimonials" }));
-          }
-        } else if (where >= section4Start) {
-          sessionStorage.setItem("wasServicesScrolled", "true");
-          sessionStorage.setItem("servicesScrollPosition", String(lenis.scroll));
-          sessionStorage.setItem("wasTestimonialsScrolled", "false");
-          sessionStorage.setItem("wasWorkScrolled", "false");
-          sessionStorage.setItem("wasScrolled", "false");
-          if (window.location.pathname !== "/services") {
-            window.history.replaceState(null, "", "/services");
-            window.dispatchEvent(new CustomEvent("section-changed", { detail: "services" }));
-          }
-        } else if (where >= section3Start) {
-          sessionStorage.setItem("wasWorkScrolled", "true");
-          sessionStorage.setItem("workScrollPosition", String(lenis.scroll));
-          sessionStorage.setItem("wasTestimonialsScrolled", "false");
-          sessionStorage.setItem("wasServicesScrolled", "false");
-          sessionStorage.setItem("wasScrolled", "false");
-          if (window.location.pathname !== "/work") {
-            window.history.replaceState(null, "", "/work");
-            window.dispatchEvent(new CustomEvent("section-changed", { detail: "work" }));
-          }
-        } else if (where >= section2Start) {
-          sessionStorage.setItem("wasScrolled", "true");
-          sessionStorage.setItem("openingStop", String(opening.stop));
-          sessionStorage.setItem("wasWorkScrolled", "false");
-          sessionStorage.setItem("wasServicesScrolled", "false");
-          sessionStorage.setItem("wasTestimonialsScrolled", "false");
-          if (window.location.pathname !== "/about") {
-            window.history.replaceState(null, "", "/about");
-            window.dispatchEvent(new CustomEvent("section-changed", { detail: "about" }));
-          }
-        } else {
-          sessionStorage.setItem("wasScrolled", "false");
-          sessionStorage.setItem("wasWorkScrolled", "false");
-          sessionStorage.setItem("wasServicesScrolled", "false");
-          sessionStorage.setItem("wasTestimonialsScrolled", "false");
-          sessionStorage.removeItem("scrollPosition");
-          sessionStorage.removeItem("workScrollPosition");
-          sessionStorage.removeItem("servicesScrollPosition");
-          sessionStorage.removeItem("testimonialsScrollPosition");
-          if (window.location.pathname !== "/") {
-            window.history.replaceState(null, "", "/");
-            window.dispatchEvent(new CustomEvent("section-changed", { detail: "home" }));
-          }
-        }
+      // remember where you are, so a reload brings you back, and keep the address in step.
+      // Only when it changes: iPhones refuse more than 100 address changes in 30 seconds.
+      const at = opening.active ? (opening.stop >= 6 ? "about" : "home") : whereAmI();
+      if (at !== here) {
+        const first = here === "";
+        here = at;
+        for (const [place, key] of Object.entries(KEYS)) sessionStorage.setItem(key, String(place === at || (at === "contact" && place === "designer")));
+        if (at === "home") ["workScrollPosition", "servicesScrollPosition"].forEach((k) => sessionStorage.removeItem(k));
+        const path = at === "home" ? "/" : `/${at}`;
+        if (window.location.pathname !== path) window.history.replaceState(null, "", path);
+        if (!first || window.location.pathname !== path) window.dispatchEvent(new CustomEvent("section-changed", { detail: at }));
       }
+      if (at === "about") sessionStorage.setItem("openingStop", String(opening.stop));
+      if (at === "services" && Math.abs(lenis.scroll - kept) > vh * 0.05) sessionStorage.setItem("servicesScrollPosition", String((kept = lenis.scroll)));
     };
     lenis.on("scroll", onScroll);
     window.addEventListener("opening-active", onScroll);
@@ -157,7 +86,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     let raf = 0;
     let isSplashStopped = false;
     const loop = (time: number) => {
-      const isSplash = document.documentElement.classList.contains("splash-active") || opening.active || tunnel.active;
+      const isSplash = document.documentElement.classList.contains("splash-active") || inPlace();
       if (isSplash) {
         if (!isSplashStopped) {
           lenis.stop();

@@ -2,7 +2,7 @@
 
 import Clip from "@/components/Clip";
 import { useEffect, useRef } from "react";
-import { opening, tunnel, scroll, pointer, smoothstep, clamp01, STEPS, TUNNEL_STEP } from "@/lib/state";
+import { opening, tunnel, inPlace, scroll, pointer, smoothstep, clamp01, STEPS, TUNNEL_STEP, CARDS_STEP } from "@/lib/state";
 
 /** Which step of the page a scroll position belongs to. */
 const stepAt = (raw: number, vh: number) => {
@@ -10,7 +10,7 @@ const stepAt = (raw: number, vh: number) => {
   STEPS.forEach((v, i) => { if (raw >= (5.2 + v) * vh - 20) n = i; });
   return n;
 };
-const LAST_STEP = STEPS.length - 1;
+const LAST_STEP = CARDS_STEP; // from the cards on, every place turns its own pages
 
 interface ProjectsSectionProps {
   isWorkRoute?: boolean;
@@ -53,10 +53,11 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
 
       const vh = window.innerHeight;
       const at = STEPS[targetStep];
-      const soft = at >= 22 && at < 37;
+      const soft = at >= 22, toCards = targetStep === CARDS_STEP, up = from === CARDS_STEP;
+      if (toCards) window.dispatchEvent(new Event("shark-pass"));
       const plunge = targetStep <= 1 && from <= 1; // waterfall to open water and the paragraph, in one breath
-      const duration = plunge ? 4.8 : targetStep <= TUNNEL_STEP ? 1.9 : at === 27.5 ? 2.0 : soft ? 1.4 : 1.0;
-      const easing = plunge || soft || targetStep <= TUNNEL_STEP
+      const duration = plunge ? 4.8 : targetStep <= TUNNEL_STEP ? 1.9 : toCards ? 3.4 : up ? 1.8 : 1.0;
+      const easing = plunge || soft || up || targetStep <= TUNNEL_STEP
         ? (t: number) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
         : (t: number) => t * (2 - t);
       const arrive = () => {
@@ -92,7 +93,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
     window.addEventListener("steps-go", step);
 
     const handleWheel = (e: WheelEvent) => {
-      if (opening.active || tunnel.active) return; // home, about and the tunnel have their own steps
+      if (inPlace()) return; // home, about and the tunnel have their own steps
       // 1. If currently animating, block ALL wheel inputs within/near the snap range to prevent scroll bleed/cancellation
       if (isAnimatingRef.current) {
         e.preventDefault();
@@ -103,7 +104,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
       const vh = window.innerHeight;
       const section3Start = 5.2 * vh;
       const currentScroll = scroll.raw;
-      const maxSnapScroll = section3Start + 37.5 * vh;
+      const maxSnapScroll = section3Start + STEPS[STEPS.length - 1] * vh;
 
       const isScrollingDown = e.deltaY > 0;
 
@@ -131,7 +132,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      if (opening.active || tunnel.active) return;
+      if (inPlace()) return;
       // 2. Block touch scrolling inputs during active snapping animation
       if (isAnimatingRef.current) {
         e.preventDefault();
@@ -142,7 +143,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
       const vh = window.innerHeight;
       const section3Start = 5.2 * vh;
       const currentScroll = scroll.raw;
-      const maxSnapScroll = section3Start + 37.5 * vh;
+      const maxSnapScroll = section3Start + STEPS[STEPS.length - 1] * vh;
 
       const touchEnd = e.touches[0].clientY;
       const deltaY = touchStart - touchEnd;
@@ -169,7 +170,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (opening.active || tunnel.active) return;
+      if (inPlace()) return;
       // 3. Block keyboard scroll keys (arrow keys, spacebar, page keys) during active snap animation
       if (isAnimatingRef.current) {
         const keys = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "];
@@ -183,7 +184,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
       const vh = window.innerHeight;
       const section3Start = 5.2 * vh;
       const currentScroll = scroll.raw;
-      const maxSnapScroll = section3Start + 37.5 * vh;
+      const maxSnapScroll = section3Start + STEPS[STEPS.length - 1] * vh;
 
       const isDownKey = e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ";
       const isUpKey = e.key === "ArrowUp" || e.key === "PageUp";
@@ -223,7 +224,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
       if (!isAnimatingRef.current) {
         activeStepRef.current = stepAt(scroll.raw, vh);
         // reloaded inside the tunnel
-        if (activeStepRef.current === TUNNEL_STEP && !tunnel.active && !opening.active && tunnel.ready) window.dispatchEvent(new Event("tunnel-enter"));
+        if (activeStepRef.current === TUNNEL_STEP && !inPlace() && tunnel.ready) window.dispatchEvent(new Event("tunnel-enter"));
       }
 
       let exitOpacity = 1.0;
@@ -467,7 +468,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
           <div className="flex items-center gap-3 mb-4">
             <span className="h-[1px] w-5 bg-white/35" />
             <span className="font-sans text-[0.65rem] font-bold uppercase tracking-[0.25em] text-[#71b4ff]/90">
-              SELECTED CASE STUDIES
+              THE WHOLE CATCH
             </span>
             <span className="h-[1px] w-5 bg-white/35" />
           </div>

@@ -2,41 +2,28 @@
 // listener and the R3F render loop. Kept outside React so reading it inside
 // useFrame never triggers re-renders — the scene stays buttery at 60fps.
 
-let initialHero = 0;
-let initialSection2 = 0;
-let initialRaw = 0;
-let opens = false;
-let openAt = 0;
-
-if (typeof window !== "undefined") {
-  const path = window.location.pathname;
-  const isAbout = path === "/about" || sessionStorage.getItem("wasScrolled") === "true";
-  const isWork = path === "/work" || sessionStorage.getItem("wasWorkScrolled") === "true";
-  const isServices = path === "/services" || sessionStorage.getItem("wasServicesScrolled") === "true";
-  const isTestimonials = path === "/testimonials" || sessionStorage.getItem("wasTestimonialsScrolled") === "true";
-
-  if (isTestimonials) {
-    initialHero = 1.0;
-    initialSection2 = 1.0;
-    initialRaw = window.innerHeight * 27.2;
-  } else if (isServices) {
-    initialHero = 1.0;
-    initialSection2 = 1.0;
-    initialRaw = window.innerHeight * 23.2;
-  } else if (isWork) {
-    initialHero = 1.0;
-    initialSection2 = 1.0;
-    initialRaw = window.innerHeight * 10.2;
-  } else if (isAbout) {
-    opens = true;
-    openAt = Math.max(6, Number(sessionStorage.getItem("openingStop")) || 6);
-    initialHero = 1.0;
-    initialRaw = window.innerHeight * 5.2;
-  } else {
-    opens = true;
-    initialRaw = window.innerHeight * 5.2;
-  }
+/** Where a visit starts: from the address, or where you were before a reload. */
+export type Start = "home" | "about" | "work" | "services" | "testimonials" | "designer" | "contact";
+/** and where each of those is, in screens of scroll. */
+export const STARTS: Record<Start, number> = { home: 5.2, about: 5.2, work: 10.2, services: 23.2, testimonials: 27.2, designer: 30.2, contact: 30.2 };
+export function startsAt(): Start {
+  if (typeof window === "undefined") return "home";
+  const path = window.location.pathname.slice(1), was = (k: string) => sessionStorage.getItem(k) === "true";
+  if (path === "contact") return "contact";
+  if (path === "designer" || was("wasDesignerScrolled")) return "designer";
+  if (path === "testimonials" || was("wasTestimonialsScrolled")) return "testimonials";
+  if (path === "services" || was("wasServicesScrolled")) return "services";
+  if (path === "work" || was("wasWorkScrolled")) return "work";
+  if (path === "about" || was("wasScrolled")) return "about";
+  return "home";
 }
+
+const start = startsAt();
+const opens = typeof window !== "undefined" && (start === "home" || start === "about");
+const openAt = start === "about" ? Math.max(6, Number(sessionStorage.getItem("openingStop")) || 6) : 0;
+const initialHero = start === "home" ? 0 : 1;
+const initialSection2 = start === "home" || start === "about" ? 0 : 1;
+const initialRaw = typeof window === "undefined" ? 0 : window.innerHeight * STARTS[start];
 
 export const scroll = {
   /** 0..1 progress through the hero "descent" (grow + dolly). */
@@ -78,6 +65,13 @@ export const tunnel = {
   show: 0,
 };
 
+/** The tarot cards wait at 27.2vh and Know Your Designer (with Contact on top of it) at 30.2vh, both played in place. See components/Depths.tsx. */
+export const cards = { active: false, ready: false, show: 0 };
+export const designer = { active: false, ready: false, show: 0, /** up in the air, at the contact form. */ contact: false };
+
+/** Something is playing in place, so the page itself holds still. */
+export const inPlace = () => opening.active || tunnel.active || cards.active || designer.active;
+
 /** The live jellyfish in Services. See components/ServicesSea.tsx. */
 export const services = {
   ready: false,
@@ -91,6 +85,8 @@ export const services = {
   since: -1e9,
   /** how far her heartbeat is, in beats. */
   phase: 0,
+  /** when she was last touched: her light runs out over all six cards. */
+  flash: -1e9,
   /** which row of cards she is level with, 0 to 2. */
   row: 1,
   /** on wide screens, the places beside the cards that she visits one after the other, in pixels. */
@@ -98,8 +94,8 @@ export const services = {
 };
 
 /** Where each step of the page after the opening rests, in screens from the top of the work section (5.2vh). */
-export const STEPS = [0, 4, 5, 18, 19, 22, 25, 27.5, 30.5, 33.5, 36.5, 37.5];
-export const TUNNEL_STEP = 2;
+export const STEPS = [0, 4, 5, 18, 19, 22, 25];
+export const TUNNEL_STEP = 2, CARDS_STEP = 5, DESIGNER_STEP = 6;
 
 export const pointer = {
   // smoothed, -1..1

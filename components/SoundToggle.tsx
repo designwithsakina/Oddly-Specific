@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+const play = (audio: HTMLAudioElement) => { try { audio.play()?.catch(() => {}); } catch {} };
+
 /**
  * A left-aligned sound toggle wrapped in a circular glassmorphism button
  * with animated orbiting light ring + outer bloom glow (like the reference).
@@ -14,7 +16,8 @@ export default function SoundToggle() {
   const [mousePos, setMousePos] = useState({ x: -100, y: -100 });
 
   useEffect(() => {
-    const audio = new Audio("/ambient.mp3");
+    let audio: HTMLAudioElement;
+    try { audio = new Audio("/ambient.mp3"); } catch { return; } // no sound here, the site carries on
     audio.loop = true;
     audio.volume = 0.35;
     audioRef.current = audio;
@@ -40,7 +43,7 @@ export default function SoundToggle() {
       if (!isButton) {
         const audio = audioRef.current;
         if (audio && !playing) {
-          audio.play().catch(() => {});
+          play(audio);
           setPlaying(true);
         }
       }
@@ -61,7 +64,7 @@ export default function SoundToggle() {
     if (playing) {
       audio.pause();
     } else {
-      audio.play().catch(() => {});
+      play(audio);
     }
     setPlaying(!playing);
     if (showPrompt) setShowPrompt(false);

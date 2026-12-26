@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
+import "./depths.css";
 
 const display = Fraunces({
   subsets: ["latin"],
@@ -31,10 +32,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
-        {/* some browsers and in-app views block storage, and just reading it crashed the page. Fall back to memory. */}
+        {/* phones and in-app views can refuse storage, or too many address changes, by throwing. That must never take the page down. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `["sessionStorage","localStorage"].forEach(function(k){try{window[k].getItem("x")}catch(e){var m={};Object.defineProperty(window,k,{configurable:true,value:{getItem:function(a){return a in m?m[a]:null},setItem:function(a,b){m[a]=String(b)},removeItem:function(a){delete m[a]},clear:function(){m={}}}})}})`,
+            __html: `["sessionStorage","localStorage"].forEach(function(k){try{window[k].setItem("~","1");window[k].removeItem("~")}catch(e){var m={};Object.defineProperty(window,k,{configurable:true,value:{getItem:function(a){return a in m?m[a]:null},setItem:function(a,b){m[a]=String(b)},removeItem:function(a){delete m[a]},clear:function(){m={}}}})}});["replaceState","pushState"].forEach(function(k){var f=history[k];history[k]=function(){try{return f.apply(history,arguments)}catch(e){}}})`,
           }}
         />
         {children}

@@ -20,7 +20,7 @@ interface HeroExperienceProps {
 export default function HeroExperience({ video1, video2 }: HeroExperienceProps) {
   const [resting, setResting] = useState(opening.active);
   useEffect(() => {
-    const on = (e: Event) => setResting((e as CustomEvent).detail && (tunnel.active || opening.stop < 7));
+    const on = (e: Event) => setResting((e as CustomEvent).detail && (!opening.active || opening.stop < 7));
     window.addEventListener("opening-active", on);
     return () => window.removeEventListener("opening-active", on);
   }, []);

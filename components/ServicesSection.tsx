@@ -94,7 +94,7 @@ function ServiceCard({ header, description, className = "", delayIndex, onOpen }
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onMouseMove={handleMouseMove}
-      className={`services-glass-card-wrapper w-[192px] h-[127px] relative pointer-events-auto ${className}`}
+      className={`services-glass-card-wrapper relative pointer-events-auto ${className}`}
       style={{
         transitionDelay: `${delayIndex * 80}ms`,
         perspective: "1000px" // Provide 3D perspective context for the child flip
@@ -111,7 +111,7 @@ function ServiceCard({ header, description, className = "", delayIndex, onOpen }
           /* Front Face (unhovered cover) */
           <div className="absolute inset-0 p-[18px] flex items-center justify-end w-full h-full select-none">
             {/* the name shows itself when the jellyfish lights the card */}
-            <span className="services-card-name hero-glow-text hero-glow-text-waterfall font-display font-light tracking-wide uppercase leading-tight">{header}</span>
+            <span className="services-card-name services-card-title services-card-header-glow font-display uppercase">{header}</span>
             <span className="font-display font-thin text-[3.0rem] leading-none text-white/40 tracking-wider">
               0{delayIndex + 1}
             </span>
@@ -133,7 +133,7 @@ function ServiceCard({ header, description, className = "", delayIndex, onOpen }
             <div className={`services-glass-card-content flex flex-col justify-center gap-1 max-w-[65%] text-left z-10 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               showText ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-90 translate-y-2"
             }`}>
-              <span className="hero-glow-text hero-glow-text-waterfall font-display font-light tracking-wide uppercase text-[0.86rem] leading-tight">
+              <span className="services-card-title services-card-header-glow font-display uppercase">
                 {header}
               </span>
               <p className="font-sans text-[0.74rem] leading-snug text-[#c8ddf0]/85">
@@ -167,6 +167,8 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
   const [found, setFound] = useState(false); // the hint has done its job once a card has been opened
   const onOpen = () => setFound(true);
   const activeRef = useRef(1);
+  const wasHere = useRef(false);
+  const shade = useRef(1);
 
   useEffect(() => {
     let raf = 0;
@@ -206,11 +208,15 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         document.body.classList.remove("hide-cursor");
       }
 
-      let exitOpacity = 1.0;
+      let exitOpacity = 1.0, lightOut = 0, darkOut = 0, waterOut = 0;
       let exitZoomFactor = 1.0;
       if (scroll.section4 > 0.42) {
         const tExit = Math.min(Math.max((scroll.section4 - 0.42) / (1.0 - 0.42), 0.0), 1.0);
-        exitOpacity = 1.0 - tExit * tExit * (3 - 2 * tExit);
+        // down to the cards: the names go, then her light goes out, and in the dark the water changes
+        exitOpacity = 1 - smoothstep(0, 0.28, tExit);
+        lightOut = smoothstep(0.04, 0.36, tExit);
+        darkOut = smoothstep(0.46, 0.96, tExit);
+        waterOut = smoothstep(0.45, 0.62, tExit);
         exitZoomFactor = 1.0 + tExit * 0.28;
       }
 
@@ -268,7 +274,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       scale = scale * exitZoomFactor;
 
       if (bgRef.current) {
-        const finalBgOpacity = opacity * exitOpacity;
+        const finalBgOpacity = opacity * (1 - waterOut);
         bgRef.current.style.opacity = String(finalBgOpacity);
         bgRef.current.style.display = finalBgOpacity > 0.005 ? "block" : "none";
       }
@@ -297,10 +303,10 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
                   v2.play().catch(() => {});
                 }
                 const ratio = Math.min((t1 - (dur1 - crossfadeTime)) / crossfadeTime, 1.0);
-                v1.style.opacity = String((1.0 - ratio) * exitOpacity);
-                v2.style.opacity = String(ratio * exitOpacity);
+                v1.style.opacity = String((1.0 - ratio) );
+                v2.style.opacity = String(ratio );
               } else {
-                v1.style.opacity = String(exitOpacity);
+                v1.style.opacity = "1";
                 v2.style.opacity = "0";
                 if (!v2.paused) v2.pause();
               }
@@ -310,7 +316,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
               }
             } else {
               // Fallback opacity if durations are not loaded yet
-              v1.style.opacity = String(exitOpacity);
+              v1.style.opacity = "1";
               v2.style.opacity = "0";
             }
           } else {
@@ -326,11 +332,11 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
                   v1.play().catch(() => {});
                 }
                 const ratio = Math.min((t2 - (dur2 - crossfadeTime)) / crossfadeTime, 1.0);
-                v1.style.opacity = String(ratio * exitOpacity);
-                v2.style.opacity = String((1.0 - ratio) * exitOpacity);
+                v1.style.opacity = String(ratio );
+                v2.style.opacity = String((1.0 - ratio) );
               } else {
                 v1.style.opacity = "0";
-                v2.style.opacity = String(exitOpacity);
+                v2.style.opacity = "1";
                 if (!v1.paused) v1.pause();
               }
 
@@ -340,7 +346,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
             } else {
               // Fallback opacity if durations are not loaded yet
               v1.style.opacity = "0";
-              v2.style.opacity = String(exitOpacity);
+              v2.style.opacity = "1";
             }
           }
         }
@@ -377,6 +383,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       }
 
       // the jellyfish lights the cards. On wide screens she swims past them one by one; on a phone each beat of hers reaches the next card
+      if (wasHere.current !== opacity * exitOpacity > 0.005) { wasHere.current = !wasHere.current; if (!wasHere.current) setFound(false); } // a new visit, a new hint
       const cards = cardsContainerRef.current, showing = cardsOpacity * exitOpacity > 0.5;
       if (cards && showing) {
         const h = window.innerHeight, w = window.innerWidth, L = lit.current;
@@ -400,7 +407,10 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
             const dx = Math.max(c.x - jx, jx - c.x - c.w, 0);
             want = (1 - smoothstep(0.16 * h, 0.34 * h, dx)) * (1 - smoothstep(0.42, 0.85, Math.abs(services.row - (i % 3))));
           } else if (services.on) want = Math.floor(services.phase) % 6 === i ? Math.sin(Math.PI * Math.min(1, beat * 1.05)) : 0;
-          c.k = damp(c.k, want, 3.2, dt);
+          // touched: the ring of light reaches the near cards first, and all six stay lit for a moment
+          const wave = (now - services.flash) / 1000 - Math.hypot(c.x + c.w / 2 - jx, c.y + c.h / 2 - services.y * h) / Math.hypot(w, h) * 1.3;
+          if (wave > 0 && wave < 3.2) want = 1;
+          c.k = damp(c.k, want, wave > 0 && wave < 3.2 ? 7 : 3.2, dt);
           c.card.style.setProperty("--lit", c.k.toFixed(3));
           if (c.k > most) { most = c.k; spot = c; }
         });
@@ -419,13 +429,16 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       }
 
       if (vignetteRef.current) {
-        const finalVignetteOpacity = vignetteOpacity * exitOpacity;
+        const finalVignetteOpacity = vignetteOpacity * (1 - darkOut);
         vignetteRef.current.style.opacity = String(finalVignetteOpacity);
         vignetteRef.current.style.display = finalVignetteOpacity > 0.005 ? "block" : "none";
 
         // Calculate spotlight pixel coordinates from normalized pointer
         const w = typeof window !== "undefined" ? window.innerWidth : 1920;
         const h = typeof window !== "undefined" ? window.innerHeight : 1080;
+        const since = (now - services.flash) / 1000; // touched: for a moment the dark itself lifts
+        shade.current = damp(shade.current, since > 0.15 && since < 3 ? 0.28 : 1, since < 1 ? 5 : 2, dt);
+        vignetteRef.current.style.fillOpacity = shade.current < 0.995 ? shade.current.toFixed(3) : "";
         const spotX = ((pointer.x + 1) / 2) * w;
         const spotY = ((1 - pointer.y) / 2) * h;
 
@@ -440,11 +453,13 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         if (herSpot) {
           herSpot.setAttribute("cx", String(L.x * w));
           herSpot.setAttribute("cy", String(L.y * h));
+          herSpot.setAttribute("r", (240 * (1 - lightOut)).toFixed(1));
         }
         const mouseSpot = vignetteRef.current.querySelector("#mouse-spot");
         if (mouseSpot) {
           mouseSpot.setAttribute("cx", String(spotX));
           mouseSpot.setAttribute("cy", String(spotY));
+          mouseSpot.setAttribute("r", (120 * (1 - lightOut)).toFixed(1));
         }
       }
 
@@ -593,8 +608,8 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         <span className="font-display font-light text-[clamp(1.0rem,1.4vw,1.25rem)] tracking-[0.18em] uppercase hero-glow-text select-none">
           It&apos;s waiting.
         </span>
-        <span className="font-display font-medium text-[clamp(0.6rem,0.8vw,0.75rem)] tracking-[0.2em] uppercase hero-glow-text select-none mt-1" style={{ opacity: found ? 0 : 1, transition: "opacity 1.2s" }}>
-          <span className="by-mouse">HOVER</span><span className="by-touch">TAP</span> TO DISCOVER.
+        <span className="font-display font-medium text-[clamp(0.6rem,0.8vw,0.75rem)] tracking-[0.2em] uppercase hero-glow-text select-none mt-1 by-mouse" style={{ opacity: found ? 0 : 1, transition: "opacity 1.2s" }}>
+          HOVER TO DISCOVER.
         </span>
       </div>
 

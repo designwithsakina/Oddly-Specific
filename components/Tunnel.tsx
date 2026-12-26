@@ -15,8 +15,10 @@ export default function Tunnel() {
   const [near, setNear] = useState(false); // nothing is loaded until you are close
 
   useEffect(() => {
-    const wake = () => setNear(true);
+    const wake = () => setNear(true), lite = window.matchMedia("(pointer:coarse)").matches;
     const look = setInterval(() => {
+      // it is let go once you are well below it: on a phone with the cards, elsewhere in the reef
+      if (!opening.active && !tunnel.active && scroll.raw / window.innerHeight > (lite ? 26 : 29)) return setNear(false);
       if ((opening.active && opening.stop >= 7) || (!opening.active && scroll.raw / window.innerHeight < 24)) wake();
     }, 700);
     window.addEventListener("tunnel-wake", wake);
@@ -63,7 +65,7 @@ export default function Tunnel() {
       });
       try { await made.warm(); } catch (e) { console.warn(e); }
       made.reset();
-      if (dead) return;
+      if (dead) return made.end();
       api = made;
       tunnel.ready = true;
     })().catch((e) => console.warn(e));
@@ -72,13 +74,14 @@ export default function Tunnel() {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const s = scroll.raw / window.innerHeight - 5.2;
-      if (out) { out = Math.max(0, out - dt / 2); if (!out) api?.reset(); }
+      if (out) { out = Math.max(0, out - dt / 2.6); if (!out) api?.reset(); }
       // it comes up out of the open water as you swim past the paragraph
       const near01 = !opening.active && s > 4 && s <= STEPS[TUNNEL_STEP] + 0.02 ? smoothstep(4.12, 4.95, s) : 0;
       if (tunnel.active) fade = Math.min(1, Math.max(fade, near01) + dt / (below ? 1.6 : 0.8));
       const show = tunnel.active ? Math.max(fade, near01) : out ? smoothstep(0, 1, out) : near01;
       if (!tunnel.active && !out) fade = 0;
       tunnel.show = show;
+      el.style.zIndex = out ? "46" : ""; // above Services while the one melts into the other
       el.style.opacity = String(show);
       el.style.visibility = show > 0.004 ? "visible" : "hidden";
       el.style.pointerEvents = tunnel.active ? "auto" : "none";
@@ -90,7 +93,7 @@ export default function Tunnel() {
     };
     raf = requestAnimationFrame(tick);
     return () => {
-      dead = true; cancelAnimationFrame(raf); leave(); api?.see(false); tunnel.ready = false;
+      dead = true; cancelAnimationFrame(raf); leave(); api?.see(false); api?.end(); tunnel.ready = false;
       window.removeEventListener("tunnel-enter", onEnter); window.removeEventListener("tunnel-leave", drop);
     };
   }, [near]);
@@ -114,7 +117,6 @@ export default function Tunnel() {
       </section>
       <div className="view-all" id="backWrap"><button id="back" type="button" /></div>
       <div className="view-all" id="diveWrap"><button id="dive" type="button" /></div>
-      <canvas id="bub" aria-hidden="true" />
       <p id="say" role="status" className="sr-only" />
     </div>
   );
