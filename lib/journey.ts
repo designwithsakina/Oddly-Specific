@@ -1,5 +1,5 @@
 // Where the menu can take you, and how each place says it is ready to be seen.
-import { opening, scroll, tunnel, STEPS, TUNNEL_STEP } from "@/lib/state";
+import { opening, scroll, services, tunnel, STEPS, TUNNEL_STEP } from "@/lib/state";
 import { throughFog } from "@/lib/fog";
 
 export type Place = "home" | "about" | "work" | "services" | "testimonials" | "designer" | "contact";
@@ -33,5 +33,6 @@ export function travel(to: Place) {
     return throughFog(() => { leaveInPlace(); toStep(TUNNEL_STEP); }, () => tunnel.active && tunnel.ready);
   }
   const step = STEPS.indexOf(to === "services" ? 18 : 25);
-  return throughFog(() => { leaveInPlace(); toStep(step); }, () => Math.abs(scroll.raw / window.innerHeight - 5.2 - STEPS[step]) < 0.2 && filmsReady("video"));
+  if (to === "services") window.dispatchEvent(new Event("services-wake"));
+  return throughFog(() => { leaveInPlace(); toStep(step); }, () => (to !== "services" || services.ready) && Math.abs(scroll.raw / window.innerHeight - 5.2 - STEPS[step]) < 0.2 && filmsReady("video"));
 }

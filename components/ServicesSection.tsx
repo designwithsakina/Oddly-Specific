@@ -2,7 +2,8 @@
 
 import Clip from "@/components/Clip";
 import { useEffect, useRef, useState } from "react";
-import { scroll, pointer, damp } from "@/lib/state";
+import { scroll, pointer, damp, services } from "@/lib/state";
+import ServicesSea from "./ServicesSea";
 import InteractiveTypography from "./InteractiveTypography";
 
 interface ServicesSectionProps {
@@ -201,6 +202,8 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
   const vignetteRef = useRef<any>(null);
   const cardsContainerRef = useRef<HTMLDivElement>(null);
   const bottomTextRef = useRef<HTMLDivElement>(null);
+  const seaRef = useRef<HTMLDivElement>(null);
+  const lamp = useRef({ x: 0.5, y: 0.5 });
   const activeRef = useRef(1);
 
   useEffect(() => {
@@ -387,6 +390,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         
         v1.style.transform = transformStr;
         v2.style.transform = transformStr;
+        if (seaRef.current) seaRef.current.style.transform = `translate3d(${xShift * 1.5}px, ${yShift * 1.5}px, 0) scale(${scale})`;
       }
 
       if (contentRef.current) {
@@ -428,6 +432,14 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         vignetteRef.current.style.transform = `translate3d(0, 0, 0)`;
 
         // Update the SVG circle coordinates in the mask
+        // the light in the middle is hers, so it goes where she goes
+        const L = lamp.current, tx = services.on ? services.x : 0.5, ty = services.on ? services.y : 0.5;
+        L.x = damp(L.x, tx, 3, dt); L.y = damp(L.y, ty, 3, dt);
+        const herSpot = vignetteRef.current.querySelector("#her-spot");
+        if (herSpot) {
+          herSpot.setAttribute("cx", String(L.x * w));
+          herSpot.setAttribute("cy", String(L.y * h));
+        }
         const mouseSpot = vignetteRef.current.querySelector("#mouse-spot");
         if (mouseSpot) {
           mouseSpot.setAttribute("cx", String(spotX));
@@ -472,7 +484,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
             maxHeight: "none"
           }}
         >
-          <Clip name="services-bg" />
+          <Clip name="services-water" own="/services/water.mp4" />
         </video>
         <video
           ref={vRef2}
@@ -490,8 +502,11 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
             maxHeight: "none"
           }}
         >
-          <Clip name="services-bg" />
+          <Clip name="services-water" own="/services/water.mp4" />
         </video>
+        <div ref={seaRef} className="absolute inset-0">
+          <ServicesSea />
+        </div>
         {/* Fullscreen subtle blur overlay to match home page blur style and enhance text legibility, fading out with the text */}
         <div
           ref={blurPatchRef}
@@ -509,7 +524,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       {/* Six liquid glass cards, fading in as the text/blur fade out (moved outside of 3D transformed container) */}
       <div
         ref={cardsContainerRef}
-        className="fixed inset-0 flex items-center justify-between px-[6vw] pointer-events-none select-none"
+        className="services-cards fixed inset-0 flex items-center justify-between px-[6vw] pointer-events-none select-none"
         style={{
           zIndex: 47,
           display: "none",
@@ -572,14 +587,14 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
           It&apos;s waiting.
         </span>
         <span className="font-display font-medium text-[clamp(0.6rem,0.8vw,0.75rem)] tracking-[0.2em] uppercase hero-glow-text select-none mt-1">
-          HOVER TO DISCOVER.
+          <span className="by-mouse">HOVER</span><span className="by-touch">TAP</span> TO DISCOVER.
         </span>
       </div>
 
       {/* Fullscreen vignette overlay rendered on top of the cards to shade them near the corners */}
       <svg
         ref={vignetteRef}
-        className="fixed inset-0 pointer-events-none w-full h-full"
+        className="services-dark fixed inset-0 pointer-events-none w-full h-full"
         style={{
           zIndex: 48,
           display: "none",
@@ -593,8 +608,8 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
           <mask id="spotlight-mask">
             {/* The white background keeps the overlay visible (opaque black) */}
             <rect width="100%" height="100%" fill="white" />
-            {/* The static center circle cuts a transparent hole in the center to keep the video bright */}
-            <circle cx="50%" cy="50%" r="240" fill="black" filter="url(#spotlight-blur)" />
+            {/* This circle keeps the water bright around the jellyfish, wherever she is */}
+            <circle id="her-spot" cx="50%" cy="50%" r="240" fill="black" filter="url(#spotlight-blur)" />
             {/* The dynamic mouse circle cuts a transparent spotlight under the cursor to reveal the cards */}
             <circle id="mouse-spot" cx="-500" cy="-500" r="120" fill="black" filter="url(#spotlight-blur)" />
           </mask>

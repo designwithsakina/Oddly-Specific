@@ -272,9 +272,6 @@ export default function UnderwaterRipple({ video1, video2, activeThreshold = 0.0
 
     // Read scroll progress & calculate values matching ProjectsSection.tsx exactly
     const progress = scroll.section3;
-    const plungeProgress = clamp01(progress / (2.0 / 17.0));
-    const yWhipPx = (1.0 - plungeProgress) * size.height;
-
     let scrollZoom = 1.0;
     if (progress > 3.0 / 17.0) {
       const tZoom = Math.min(Math.max((progress - 3.0 / 17.0) / (12.9 / 17.0), 0.0), 1.0);
@@ -308,7 +305,7 @@ export default function UnderwaterRipple({ video1, video2, activeThreshold = 0.0
     // Three.js Y-axis is inverted relative to CSS (positive is up, CSS positive is down).
     const pixelToWorld = height / size.height;
     const xShiftWorld = xShift * pixelToWorld;
-    const yShiftWorld = -(yShift + yWhipPx) * pixelToWorld;
+    const yShiftWorld = -yShift * pixelToWorld;
 
     // Scale billboard matching the zoom plus generous overdraw to prevent
     // rotation + parallax edge leaks at extreme mouse positions

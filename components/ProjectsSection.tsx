@@ -20,7 +20,6 @@ interface ProjectsSectionProps {
 
 export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVideo2 }: ProjectsSectionProps) {
   const bgRef = useRef<HTMLDivElement>(null);
-  const blurRef = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
   const vRef1 = useRef<HTMLVideoElement>(null);
   const vRef2 = useRef<HTMLVideoElement>(null);
@@ -56,7 +55,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
       const at = STEPS[targetStep];
       const soft = at >= 22 && at < 37;
       const plunge = targetStep <= 1 && from <= 1; // waterfall to open water and the paragraph, in one breath
-      const duration = plunge ? 3.2 : targetStep <= TUNNEL_STEP ? 1.9 : at === 27.5 ? 2.0 : soft ? 1.4 : 1.0;
+      const duration = plunge ? 4.8 : targetStep <= TUNNEL_STEP ? 1.9 : at === 27.5 ? 2.0 : soft ? 1.4 : 1.0;
       const easing = plunge || soft || targetStep <= TUNNEL_STEP
         ? (t: number) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
         : (t: number) => t * (2 - t);
@@ -224,7 +223,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
       if (!isAnimatingRef.current) {
         activeStepRef.current = stepAt(scroll.raw, vh);
         // reloaded inside the tunnel
-        if (activeStepRef.current === TUNNEL_STEP && !tunnel.active && !opening.active && tunnel.ready && !tunnel.show) window.dispatchEvent(new Event("tunnel-enter"));
+        if (activeStepRef.current === TUNNEL_STEP && !tunnel.active && !opening.active && tunnel.ready) window.dispatchEvent(new Event("tunnel-enter"));
       }
 
       let exitOpacity = 1.0;
@@ -237,26 +236,10 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
 
       // 1. Background opacity transition (transition completes at the end of the plunge)
       if (bgRef.current) {
-        const opacityPlunge = smoothstep(0.0, 2.0 / 17.0, progress);
+        const opacityPlunge = smoothstep(0.0, 0.5 / 17.0, progress); // the dive covers it until you are under
         const opacity = opacityPlunge * exitOpacity;
         bgRef.current.style.opacity = String(opacity);
         bgRef.current.style.display = opacity > 0.01 ? "block" : "none";
-      }
-
-      // 2. Swish pan backdrop-blur transition (transient blur peaks midway through the plunge)
-      if (blurRef.current) {
-        if (progress > 0.0 && progress < 2.0 / 17.0) {
-          const t = progress / (2.0 / 17.0);
-          // Parabolic curve peaking in the middle of the plunge
-          const blurVal = 4.0 * t * (1.0 - t) * 20.0;
-          blurRef.current.style.backdropFilter = `blur(${blurVal}px)`;
-          blurRef.current.style.setProperty("-webkit-backdrop-filter", `blur(${blurVal}px)`);
-          blurRef.current.style.display = "block";
-        } else {
-          blurRef.current.style.backdropFilter = "blur(0px)";
-          blurRef.current.style.setProperty("-webkit-backdrop-filter", "blur(0px)");
-          blurRef.current.style.display = "none";
-        }
       }
 
       // 3. Underwater video loop crossfade logic (seamless crossfade near video end)
@@ -319,11 +302,10 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
 
       // 4. Parallax Pan/Tilt effect on mouse hover + Progressive Unblur + Zoom + Swish Pan
       if (v1 && v2) {
-        // Calculate transition progress p for the plunge duration (0.0 to 2.0 / 17.0)
-        const plungeProgress = clamp01(progress / (2.0 / 17.0));
-
-        // Calculate vertical whip pan shift (Y translation)
-        const yWhipPx = (1.0 - plungeProgress) * vh;
+        // The dive (lib/opening/dive.js) breaks the surface at about 0.4 of the first 3 screens. From there the view levels out:
+        // it starts close and looking down, and lifts its head as it slows.
+        const level = 1 - Math.pow(1 - clamp01((progress / (3.0 / 17.0) - 0.36) / 0.64), 3);
+        const yDive = -(1.0 - level) * 0.2 * vh;
 
         // Calculate scroll zoom: starts after unblur (progress > 3.0 / 17.0), up to 1.25 at progress = 15.9/17.0
         let scrollZoom = 1.0;
@@ -339,7 +321,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
         }
 
         // Apply exit zoom factor
-        scrollZoom *= exitZoomFactor;
+        scrollZoom *= exitZoomFactor * (1.0 + (1.0 - level) * 0.46);
 
         // Shift background video in opposite direction of mouse
         const xShift = -pointer.x * 24.0 * shiftFactor;
@@ -347,7 +329,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
         const xRot = -pointer.y * 2.5 * shiftFactor;
         const yRot = pointer.x * 2.5 * shiftFactor;
         
-        const transformStr = `translate3d(${xShift}px, ${yShift + yWhipPx}px, 0) rotateX(${xRot}deg) rotateY(${yRot}deg) scale(${scrollZoom})`;
+        const transformStr = `translate3d(${xShift}px, ${yShift + yDive}px, 0) rotateX(${xRot}deg) rotateY(${yRot}deg) scale(${scrollZoom})`;
         v1.style.transform = transformStr;
         v2.style.transform = transformStr;
 
@@ -358,22 +340,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
           vBlur = (1.0 - tBlur) * 12.0;
         }
 
-        // Calculate vertical whip blur (peaks midway through the plunge)
-        const blurAmount = 4.0 * plungeProgress * (1.0 - plungeProgress) * 80.0;
-        const blurEl = document.getElementById("whip-blur-gaussian");
-        if (blurEl) {
-          blurEl.setAttribute("stdDeviation", `0, ${blurAmount}`);
-        }
-
-        const canvasContainer = document.getElementById("webgl-canvas-container");
-        if (canvasContainer) {
-          canvasContainer.style.filter = blurAmount > 0.1 ? "url(#whip-blur-filter)" : "";
-          canvasContainer.style.webkitFilter = blurAmount > 0.1 ? "url(#whip-blur-filter)" : "";
-        }
-
-        const filterVal = blurAmount > 0.1
-          ? `url(#whip-blur-filter) blur(${vBlur}px)`
-          : `blur(${vBlur}px)`;
+        const filterVal = vBlur > 0.05 ? `blur(${vBlur}px)` : "";
         v1.style.filter = filterVal;
         v2.style.filter = filterVal;
         v1.style.webkitFilter = filterVal;
@@ -485,18 +452,6 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
         />
       </div>
 
-      {/* Swish pan motion blur overlay */}
-      <div
-        ref={blurRef}
-        id="projects-swish-blur"
-        className="fixed inset-0 z-51 pointer-events-none"
-        style={{
-          display: "none",
-          backdropFilter: "blur(0px)",
-          WebkitBackdropFilter: "blur(0px)",
-        }}
-      />
-
       {/* Editorial intro text overlay (Section 3 entrance) */}
       <div
         ref={introRef}
@@ -532,15 +487,6 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
           </p>
         </div>
       </div>
-
-      {/* SVG vertical whip blur filter */}
-      <svg className="fixed pointer-events-none" style={{ width: 0, height: 0, opacity: 0, zIndex: -10 }} aria-hidden="true">
-        <defs>
-          <filter id="whip-blur-filter">
-            <feGaussianBlur id="whip-blur-gaussian" stdDeviation="0,0" />
-          </filter>
-        </defs>
-      </svg>
     </>
   );
 }

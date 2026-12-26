@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { opening, scroll, perFrame } from "@/lib/state";
+import { opening, tunnel, scroll, perFrame } from "@/lib/state";
 
 interface Particle {
   x: number;
@@ -106,7 +106,7 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
       // Active in Section 3 (Underwater Projects) and `/work` route, deactivated elsewhere
       const isSplashActive = document.documentElement.classList.contains("splash-active");
       const isPastWork = rawScroll >= transitionEnd || (typeof window !== "undefined" && (window.location.pathname === "/services" || window.location.pathname === "/testimonials"));
-      const isBeforeWork = rawScroll < section3Start && (typeof window !== "undefined" && window.location.pathname !== "/work");
+      const isBeforeWork = rawScroll < section3Start + (tunnel.active ? 0 : 1.4 * vh) && (tunnel.active === false);
       
       const isActive = !isSplashActive && !opening.active && !isPastWork && !isBeforeWork && ((rawScroll >= section3Start && rawScroll < transitionEnd) || isWorkRoute);
       const opacity = isActive ? cursorFade : 0.0; // Dissolves opacity during transition

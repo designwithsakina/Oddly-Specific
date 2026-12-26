@@ -78,6 +78,17 @@ export const tunnel = {
   show: 0,
 };
 
+/** The live jellyfish in Services. See components/ServicesSea.tsx. */
+export const services = {
+  ready: false,
+  /** being drawn right now, and where her light is on the screen, 0..1. */
+  on: false,
+  x: 0.5,
+  y: 0.5,
+  /** you got here by following her out of the tunnel. */
+  follow: false,
+};
+
 /** Where each step of the page after the opening rests, in screens from the top of the work section (5.2vh). */
 export const STEPS = [0, 4, 5, 18, 19, 22, 25, 27.5, 30.5, 33.5, 36.5, 37.5];
 export const TUNNEL_STEP = 2;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { opening, scroll, smoothstep, tunnel, TUNNEL_STEP, STEPS } from "@/lib/state";
+import { opening, scroll, services, smoothstep, tunnel, TUNNEL_STEP, STEPS } from "@/lib/state";
 
 const START = 5.2 + STEPS[TUNNEL_STEP];
 
@@ -58,7 +58,7 @@ export default function Tunnel() {
       if (dead) return;
       const made = build(el, {
         onUp: () => { leave(); steps("steps-go", 1); },
-        onServices: () => { leave(); out = 1; steps("steps-jump", TUNNEL_STEP + 1); },
+        onServices: () => { services.follow = true; leave(); out = 1; steps("steps-jump", TUNNEL_STEP + 1); },
       });
       try { await made.warm(); } catch (e) { console.warn(e); }
       made.reset();
