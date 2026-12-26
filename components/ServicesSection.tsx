@@ -438,7 +438,8 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         const h = typeof window !== "undefined" ? window.innerHeight : 1080;
         const since = (now - services.flash) / 1000; // touched: for a moment the dark itself lifts
         shade.current = damp(shade.current, since > 0.15 && since < 3 ? 0.28 : 1, since < 1 ? 5 : 2, dt);
-        vignetteRef.current.style.fillOpacity = shade.current < 0.995 ? shade.current.toFixed(3) : "";
+        const base = window.innerWidth <= 700 ? 0.56 : 1, dark = shade.current * (base + (1 - base) * lightOut); // phones are lighter, until the light goes out
+        vignetteRef.current.style.fillOpacity = dark < 0.995 ? dark.toFixed(3) : "";
         const spotX = ((pointer.x + 1) / 2) * w;
         const spotY = ((1 - pointer.y) / 2) * h;
 

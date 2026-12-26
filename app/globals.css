@@ -495,7 +495,7 @@ html.lenis body {
 .glass-btn-border-light::after { bottom: 0; height: 50%; background: radial-gradient(50% 170% at 50% 100%, #ffffff 0%, #c9f4ff 22%, rgba(70, 215, 255, 0.85) 48%, rgba(0, 210, 255, 0) 100%); animation-direction: reverse; }
 /* its halo in the water around the button */
 .glass-btn-sound-styled::before,
-.glass-btn-sound-styled::after { z-index: 0; height: 46px; background: radial-gradient(closest-side, rgba(80, 212, 255, 0.60), rgba(60, 170, 255, 0.20) 55%, rgba(60, 170, 255, 0)); }
+.glass-btn-sound-styled::after { z-index: 0; height: 46px; background: radial-gradient(closest-side, rgba(80, 212, 255, 0.50), rgba(60, 170, 255, 0.16) 55%, rgba(60, 170, 255, 0)); }
 .glass-btn-sound-styled::before { top: -23px; }
 .glass-btn-sound-styled::after { bottom: -23px; animation-direction: reverse; }
 @keyframes edge-top { 0% { transform: translateX(-62%); opacity: 0; } 6% { opacity: 1; } 46% { opacity: 1; } 54% { transform: translateX(180%); opacity: 0; } 100% { transform: translateX(180%); opacity: 0; } }
@@ -853,7 +853,7 @@ html.lenis body {
 .shell-dim { position: fixed; inset: 0; z-index: 129; background: radial-gradient(circle at 50% 50%, rgba(4, 12, 40, 0.90), rgba(2, 6, 20, 0.94)); opacity: 0; visibility: hidden; transition: opacity 0.55s, visibility 0s 0.55s; }
 .shell-dim[data-open] { opacity: 1; visibility: visible; transition-delay: 0s; }
 @media (pointer: coarse) { .shell-hinge { cursor: pointer; } .shell-small { filter: none; } }
-@media (max-width: 700px) { .shell-name { font-size: 1.12rem; padding: 10px 8px; } .shell-name[data-long] { white-space: normal; width: min-content; min-width: 5.6em; text-align: left; } .shell-menu[data-open] .shell-bob { transform: translate3d(calc(50vw - 8px), 48dvh, 0); } }
+@media (max-width: 700px) { .shell-name { font-size: 1.12rem; padding: 10px 8px; } .shell-name[data-long] { white-space: normal; width: min-content; min-width: 6.5em; text-align: left; } .shell-menu[data-open] .shell-bob { transform: translate3d(calc(50vw - 8px), 48dvh, 0); } }
 @media (prefers-reduced-motion: reduce) { .shell-bob, .shell-body, .shell-cell { animation: none !important; } .shell-bob, .shell-body, .shell-name, .shell-halo { transition-duration: 0.01s !important; } }
 
 .page-fog { position: fixed; inset: 0; z-index: 120; width: 100%; height: 100%; pointer-events: auto; }
