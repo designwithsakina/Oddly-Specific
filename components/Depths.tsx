@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { cards, designer, opening, scroll, tunnel, startsAt, STARTS, STEPS, CARDS_STEP, DESIGNER_STEP } from "@/lib/state";
+import { cards, designer, opening, scroll, tunnel, start, STARTS, STEPS, CARDS_STEP, DESIGNER_STEP } from "@/lib/state";
 
 const DEEP = STEPS[CARDS_STEP] - 0.02;
 const say = (type: string, detail?: unknown) => window.dispatchEvent(new CustomEvent(type, { detail }));
@@ -108,7 +108,6 @@ export default function Depths() {
     const onWake = (e: Event) => { if ((e as CustomEvent).detail === "testimonials") loadCards(); else loadReef(); };
     window.addEventListener("depths-go", onGo); window.addEventListener("depths-wake", onWake); window.addEventListener("depths-leave", leave);
 
-    const start = startsAt();
     if (STARTS[start] >= STARTS.testimonials) { if (start === "testimonials") enterCards("start"); else toDesigner(start === "contact" ? "contact" : "start"); }
 
     const tick = (now: number) => {

@@ -18,7 +18,8 @@ export function startsAt(): Start {
   return "home";
 }
 
-const start = startsAt();
+/** where this visit began. asked once, before the address bar starts following along */
+export const start = startsAt();
 const opens = typeof window !== "undefined" && (start === "home" || start === "about");
 const openAt = start === "about" ? Math.max(6, Number(sessionStorage.getItem("openingStop")) || 6) : 0;
 const initialHero = start === "home" ? 0 : 1;

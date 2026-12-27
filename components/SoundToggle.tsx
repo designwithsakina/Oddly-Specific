@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SOUND } from "@/lib/media";
 
 const play = (audio: HTMLAudioElement) => { try { audio.play()?.catch(() => {}); } catch {} };
 
 /**
  * A left-aligned sound toggle wrapped in a circular glassmorphism button
  * with animated orbiting light ring + outer bloom glow (like the reference).
- * Uses /ambient.mp3 from public/.
+ * Uses ambient.mp3 from public/.
  */
 export default function SoundToggle() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -17,7 +18,7 @@ export default function SoundToggle() {
 
   useEffect(() => {
     let audio: HTMLAudioElement;
-    try { audio = new Audio(); audio.preload = "none"; audio.src = "/ambient.mp3"; } catch { return; } // no sound here, the site carries on
+    try { audio = new Audio(); audio.preload = "none"; audio.src = SOUND; } catch { return; } // no sound here, the site carries on
     audio.loop = true;
     audio.volume = 0.35;
     audioRef.current = audio;

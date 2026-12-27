@@ -1,5 +1,5 @@
-/** Where the site lives. Set NEXT_PUBLIC_SITE_URL to the final domain; until then the host's own address is used. */
-export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) || "http://localhost:3000").replace(/\/$/, "");
+/** Where the site lives. Set NEXT_PUBLIC_SITE_URL to the final domain, https:// included; until then the address Cloudflare gives the build is used. */
+export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || process.env.CF_PAGES_URL || "http://localhost:3000").replace(/\/+$/, "");
 export const NAME = "Oddly Specific", TAGLINE = "Making ideas harder to ignore";
 export const ABOUT = "Oddly Specific is a boutique creative studio in Mumbai working in brands, stories, interfaces and other rabbit holes. Brand identity, websites, pitch decks, director’s treatments, campaigns and art direction.";
 /** one address per place, for search and for sharing */

@@ -1,0 +1,33 @@
+# names in here carry a fingerprint, so they can be kept for good
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# pictures and films: kept for a day, then checked quietly in the background
+/cards/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/logo/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/m/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/opening/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/reef/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/services/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/shell/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/shoal/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/social/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/tunnel/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/work/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# the pages themselves are always checked first, which is what Cloudflare Pages does on its own
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

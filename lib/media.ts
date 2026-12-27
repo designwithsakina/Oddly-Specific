@@ -21,5 +21,8 @@ export const cutFor = (name: Film, tall = true): Cut => { const f = FILMS[name] 
 export const filmAt = (name: Film, cut: Cut = cutFor(name)) => at((FILMS[name] as Record<string, readonly string[]>)[cut][0]);
 export const stillAt = (name: Film, cut: Cut = cutFor(name)) => (FILMS[name] as Record<string, readonly string[]>)[cut][1];
 
+/** the background sound */
+export const SOUND = at("/ambient.mp3");
+
 // The first versions of two films, used by the older scenes (components/three/Backdrop and WaterfallBackdrop), which are not on the page any more.
 export const clip = (name: string) => `https://pub-0c93a368d7e440289749f18d3bc77b75.r2.dev/compressed/${name}.mp4`;
