@@ -31,7 +31,7 @@ export default function GlassButterflyCursor() {
   // Load image
   useEffect(() => {
     const img = new Image();
-    img.src = "/butterfly.png?v=" + Date.now(); // Cache buster
+    img.src = "/butterfly.webp";
     img.onload = () => {
       setButterflyImage(img);
     };

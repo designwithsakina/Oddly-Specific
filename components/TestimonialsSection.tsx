@@ -39,7 +39,7 @@ export default function TestimonialsSection() {
   return (
     <div ref={bgRef} id="shark-film" className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 46, opacity: 0, display: "none", background: "#020817" }}>
       <video ref={film} preload="none" muted loop playsInline className="absolute object-cover" style={{ width: "calc(100% + 80px)", height: "calc(100% + 80px)", top: "-40px", left: "-40px", maxWidth: "none", maxHeight: "none" }}>
-        <Clip name="sharks" own="/cards/sharks.mp4" />
+        <Clip name="sharks" own="/cards/sharks.mp4" tall />
       </video>
     </div>
   );

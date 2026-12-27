@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchLater } from "@/lib/films";
 import Clip from "@/components/Clip";
 import { useEffect, useRef, useState } from "react";
 import { scroll, pointer, damp, services, smoothstep } from "@/lib/state";
@@ -207,6 +208,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
   const bgRef = useRef<HTMLDivElement>(null);
   const vRef1 = useRef<HTMLVideoElement>(null);
   const vRef2 = useRef<HTMLVideoElement>(null);
+  useEffect(() => fetchLater([vRef1.current, vRef2.current], 5000, 16000), []);
   const contentRef = useRef<HTMLDivElement>(null);
   const blurPatchRef = useRef<HTMLDivElement>(null);
   const darkRef = useRef<HTMLCanvasElement>(null);
@@ -335,7 +337,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       const v1 = vRef1.current;
       const v2 = vRef2.current;
       // Play video during the zoom-in transition from Section 3 or when section 4 is active
-      const active = isServicesRoute || rawScroll >= (section4Start - 100) || p3 > 15.9 / 17.0;
+      const active = (isServicesRoute || rawScroll >= (section4Start - 100) || p3 > 15.9 / 17.0) && bgRef.current?.style.display !== "none"; // out of sight, the water rests
 
       if (v1 && v2) {
         if (!active) {
@@ -424,6 +426,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       }
 
       if (blurPatchRef.current) {
+        services.blur = blurOpacity * exitOpacity;
         blurPatchRef.current.style.opacity = String(blurOpacity * exitOpacity);
         blurPatchRef.current.style.display = (blurOpacity * exitOpacity) > 0.005 ? "block" : "none";
       }
@@ -536,7 +539,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       >
         <video
           ref={vRef1}
-          preload="metadata"
+          preload="none"
           muted
           playsInline
           className="absolute object-cover"
@@ -554,7 +557,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         </video>
         <video
           ref={vRef2}
-          preload="metadata"
+          preload="none"
           muted
           playsInline
           className="absolute object-cover"
@@ -576,15 +579,15 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         {/* Fullscreen subtle blur overlay to match home page blur style and enhance text legibility, fading out with the text */}
         <div
           ref={blurPatchRef}
-          className="absolute inset-0 pointer-events-none"
+          className="services-soft absolute inset-0 pointer-events-none"
           style={{
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
             backgroundColor: "rgba(10, 9, 22, 0.12)",
             opacity: isServicesRoute ? 1 : 0,
             display: isServicesRoute ? "block" : "none",
           }}
-        />
+        >
+          <canvas className="services-haze" width={66} height={143} aria-hidden />
+        </div>
       </div>
 
       {/* Six liquid glass cards, fading in as the text/blur fade out (moved outside of 3D transformed container) */}

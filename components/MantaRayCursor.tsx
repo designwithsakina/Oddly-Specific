@@ -36,7 +36,7 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
   // Load image
   useEffect(() => {
     const img = new Image();
-    img.src = "/manta.png?v=" + Date.now(); // Cache buster
+    img.src = "/manta.webp";
     img.onload = () => {
       setMantaImage(img);
     };

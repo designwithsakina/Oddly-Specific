@@ -792,6 +792,26 @@ html.lenis body {
 #tunnel #project .round:focus-visible { outline:2px solid #6fd0ff;outline-offset:3px }
 #tunnel #project .shut { position:absolute;right:max(16px,2.4vw);top:22px }
 #tunnel:has(#project.on) #backWrap, #tunnel:has(#project.on) #inside { opacity:0;visibility:hidden }
+#tunnel #project iframe { position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .7s ease-out;background:#040a20 }
+#tunnel #project.ready iframe { opacity:1 }
+#tunnel #project.deck { grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:20px;padding:34px 6vw 30px }
+#tunnel #project.deck .words { display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:clamp(24px,3vw,56px);align-items:center;width:min(100%,calc((100vh - 190px)*16/9));margin:0 auto }
+#tunnel #project.deck .k { display:none }
+#tunnel #project.deck h2 { grid-column:1;font-size:clamp(1.35rem,2vw,2rem) }
+#tunnel #project.deck .r { grid-column:1;grid-row:2;margin:4px 0 0 }
+#tunnel #project.deck .l { grid-column:2;grid-row:1/3;margin:0;max-width:52ch }
+#tunnel #project.deck .view-all { display:none }
+#tunnel #project.deck.barred .view-all { display:block;grid-column:3;grid-row:1/3;margin:0 }
+#tunnel #project .wait { position:absolute;left:0;right:0;bottom:0;margin:0;padding:46px 22px 18px;display:none;align-items:center;gap:12px;font-size:.8rem;letter-spacing:.08em;color:#eaf5ff;background:linear-gradient(rgba(3,8,28,0),rgba(3,8,28,.82));transition:opacity .4s }
+#tunnel #project.deck .wait { display:flex }
+#tunnel #project.ready .wait, #tunnel #project.barred .wait { opacity:0 }
+#tunnel #project .wait i { width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(190,226,255,.35);border-top-color:#dff3ff;animation:deck-turn .9s linear infinite }
+@keyframes deck-turn { to { transform:rotate(1turn) } }
+#tunnel #project .wide { position:absolute;right:calc(max(16px,2.4vw) + 54px);top:22px;display:none }
+#tunnel #project.deck.ready .wide:not([hidden]) { display:grid }
+html:has(.shell-menu[data-open]) canvas.z-\[9999\] { opacity:0!important }
+.bead { position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9 }
+@media(hover:hover) and (pointer:fine) { .shell-menu[data-open], .shell-menu[data-open] * { cursor:none!important } }
 html:has(#project.on) .shell-menu { opacity:0;pointer-events:none;visibility:hidden }
 @media(hover:hover) { #tunnel #project .round:hover { background:rgba(120,180,255,.24);border-color:rgba(200,232,255,.6) } }
 @media(max-width:819px) {
@@ -802,6 +822,11 @@ html:has(#project.on) .shell-menu { opacity:0;pointer-events:none;visibility:hid
 #tunnel #project .turn { margin-top:16px }
 #tunnel #project .view-all { margin-top:18px }
 #tunnel #project .shut { right:16px;top:18px }
+#tunnel #project.deck { padding:84px 4vw 112px;align-content:center;grid-template-rows:auto auto }
+#tunnel #project.deck .stage { height:min(52vw,56vh) }
+#tunnel #project.deck .words { display:block;width:100% }
+#tunnel #project.deck.barred .view-all { margin-top:18px }
+#tunnel #project .wide { right:70px;top:18px }
 }
 @media(max-height:560px) and (min-width:820px) { #tunnel #project { padding:56px 6vw 28px } }
 @media(prefers-reduced-motion:reduce) { #tunnel #project, #tunnel #project * { transition-duration:.01s!important } }
@@ -880,4 +905,18 @@ html:has(#project.on) .shell-menu { opacity:0;pointer-events:none;visibility:hid
   .aurora { mix-blend-mode: normal; opacity: 0.2; }
   .grain { mix-blend-mode: normal; opacity: 0.02; }
   .hero-glow-text { animation-timing-function: steps(54); }
+}
+
+/* ---- phones: nothing here may ask for the whole screen to be painted again ---- */
+.services-soft { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+@media (pointer: coarse) { .services-soft { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media not all and (pointer: coarse) { .services-haze { display: none; } }
+.hero-words { will-change: opacity, transform; }
+@media (pointer: coarse) {
+  .hero-soft { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .hero-moving * { animation-play-state: paused !important; }
+  .type-glow { display: none; }
+  .hero-glow-text:not(.hero-glow-text-waterfall) { filter: none; }
+  .sound-toggle-btn, .glass-btn-sound-content { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .services-haze { position: absolute; inset: 0; width: 100%; height: 100%; }
 }

@@ -32,6 +32,20 @@ export default function ServicesSea() {
       building = false; services.ready = true;
     };
 
+    // On a phone the soft focus behind the first words is a tiny picture of the water and her, smeared once and stretched over the screen.
+    // Asking the phone to blur the whole live page, as a big screen does, is what made it drag.
+    let haze: HTMLCanvasElement | null = null, spare: HTMLCanvasElement | null = null, hazed = 0;
+    const soften = (now: number) => {
+      if (!lite || services.blur < 0.005 || now - hazed < 30) return;
+      hazed = now; haze ||= document.querySelector(".services-haze"); const x = haze?.getContext("2d"); if (!haze || !x) return;
+      const w = haze.width, h = haze.height; if (!spare) { spare = document.createElement("canvas"); spare.width = w; spare.height = h; } const y = spare.getContext("2d")!;
+      const film = [...(el.parentElement?.parentElement?.querySelectorAll("video") ?? [])].filter((v) => v.readyState >= 2).sort((a, b) => Number(b.style.opacity || 1) - Number(a.style.opacity || 1))[0];
+      y.globalAlpha = 1; y.fillStyle = "#04101f"; y.fillRect(0, 0, w, h);
+      if (film) { const vw = film.videoWidth, vh = film.videoHeight, k = Math.max((innerWidth + 80) / vw, (innerHeight + 80) / vh), a = innerWidth / k, b = innerHeight / k; y.drawImage(film, (vw - a) / 2, (vh - b) / 2, a, b, 0, 0, w, h); }
+      if (canvas) y.drawImage(canvas, 0, 0, w, h);
+      for (const r of [3.2, 1.6]) { for (let i = 0; i < 9; i++) { const q = Math.sqrt(i / 9) * r; x.globalAlpha = 1 / (i + 1); x.drawImage(spare, Math.cos(i * 2.4) * q, Math.sin(i * 2.4) * q); } y.globalAlpha = 1; y.drawImage(haze, 0, 0); }
+    };
+
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const ms = now - last;
@@ -40,11 +54,13 @@ export default function ServicesSea() {
       if (here || (!lite && tunnel.active && tunnel.show > 0.99)) build();
       if (!here) { was = false; last = now; services.on = false; if (sea && (lite || !tunnel.active) && (idle += ms) > 4000) drop(); return; }
       idle = 0;
+      if (!sea) soften(now);
       if (!sea || ms < 7) return;
       last = now;
       if (!was) { was = true; sea.size(); if (services.follow) sea.arrive(); services.follow = false; }
       if (show < 1) { show = Math.min(1, show + ms / 900); canvas!.style.opacity = String(show); }
       sea.draw(ms);
+      soften(now);
       services.on = true; [services.x, services.y] = sea.light; services.phase = sea.jelly.phase; services.row = sea.row; services.ring = sea.ring; sea.visit(services.route); sea.rest(s < 18.6);
     };
     raf = requestAnimationFrame(tick);

@@ -15,6 +15,7 @@ export default function InteractiveTypography({ text, className = "" }: Interact
   const [isHovered, setIsHovered] = useState(false);
   const activeScrambles = useRef(new Map<number, { original: string; current: string; framesLeft: number }>()).current;
   const containerRef = useRef<HTMLDivElement>(null);
+  const touch = useRef(false), decoding = useRef(0); // on a phone there is no pointer to hover with: the words unscramble once as they arrive, and stay readable. a tap plays it again
 
   const words = useMemo(() => text.split(" "), [text]);
 
@@ -28,7 +29,9 @@ export default function InteractiveTypography({ text, className = "" }: Interact
 
   useEffect(() => {
     let rafId: number;
-    let lastTime = 0;
+    let lastTime = 0, shown = false;
+    touch.current = window.matchMedia("(pointer:coarse)").matches;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches, line = containerRef.current?.closest<HTMLElement>(".opening-line");
 
     const animate = (time: number) => {
       rafId = requestAnimationFrame(animate);
@@ -36,6 +39,20 @@ export default function InteractiveTypography({ text, className = "" }: Interact
       // Throttle to roughly 30ms (33fps)
       if (time - lastTime < 30) return;
       lastTime = time;
+
+      if (touch.current) {
+        const now = !line || (line.style.visibility !== "hidden" && Number(line.style.opacity || 1) > 0.25);
+        if (now && !shown && !calm) decoding.current = time;
+        shown = now;
+        if (!decoding.current) return;
+        const next: Record<number, string> = {}, past = time - decoding.current;
+        words.forEach((w, i) => {
+          if (w.length > 2 && past < 260 + i * 55) next[i] = [...w].map((c, k) => (/[.,;:!?]/.test(c) || past > 60 + i * 55 + k * 22 ? c : CYPHER_CHARS[Math.floor(Math.random() * CYPHER_CHARS.length)])).join("");
+        });
+        if (past > 320 + words.length * 55) decoding.current = 0;
+        setScrambledWords(next);
+        return;
+      }
 
       // Pick a new word to scramble aggressively ONLY if hovered
       if (isHoveredRef.current) { 
@@ -115,6 +132,7 @@ export default function InteractiveTypography({ text, className = "" }: Interact
       }
     };
 
+    if (window.matchMedia("(pointer:coarse)").matches) return; // a tap pretends to be a mouse that never leaves again
     window.addEventListener("mousemove", handleGlobalMove);
     return () => window.removeEventListener("mousemove", handleGlobalMove);
   }, []);
@@ -140,10 +158,11 @@ export default function InteractiveTypography({ text, className = "" }: Interact
       ref={containerRef}
       className={`relative z-10 cursor-default ${className}`}
       style={{ pointerEvents: 'auto' }}
+      onClick={() => { if (touch.current && !decoding.current) decoding.current = performance.now(); }}
     >
       {/* Background Ambient Glow Layer */}
       <p
-        className={`absolute inset-0 blur-[4px] mix-blend-screen pointer-events-none select-none transition-opacity duration-500 ${
+        className={`type-glow absolute inset-0 blur-[4px] mix-blend-screen pointer-events-none select-none transition-opacity duration-500 ${
           isHovered ? "opacity-60 text-cyan-300" : "opacity-0 text-white"
         }`}
         aria-hidden="true"

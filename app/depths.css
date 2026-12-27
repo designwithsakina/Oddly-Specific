@@ -173,3 +173,12 @@
 .depth-wait { position: fixed; inset: 0; z-index: 52; display: grid; place-items: center; pointer-events: none; font: 400 .62rem var(--font-sans), sans-serif; letter-spacing: .38em; text-transform: uppercase; color: rgba(255, 255, 255, .6); opacity: 0; transition: opacity .5s; }
 .depth-wait[data-on] { opacity: 1; transition-delay: .6s; }
 @media (prefers-reduced-motion: reduce) { #cards-room #view { animation-duration: .01s !important; } }
+
+/* ---- phones: the cards come in without a blur over the whole screen, and fade at the edges one by one (lib/cards/main.js) instead of under a mask ---- */
+@keyframes cards-room-enter-light { from { opacity: 0; transform: scale(.9); } }
+@media (pointer: coarse) {
+  #cards-room.come #view { animation: cards-room-enter-light 1.5s cubic-bezier(.65, 0, .35, 1) backwards; }
+  #cards-room.back #view { animation-fill-mode: backwards; }
+  #cards-room #deck { -webkit-mask-image: none; mask-image: none; }
+  #cards-room .float { will-change: transform, opacity; }
+}

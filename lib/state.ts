@@ -85,6 +85,8 @@ export const services = {
   since: -1e9,
   /** how far her heartbeat is, in beats. */
   phase: 0,
+  /** how far the water is out of focus behind the first words, 0..1. Phones paint that small and cheap, see ServicesSea. */
+  blur: 0,
   /** her ring of light on its way out, 0..1, or -1. */
   ring: -1,
   /** when she was last touched: her light runs out over all six cards. */

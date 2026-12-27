@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchLater } from "@/lib/films";
 import Clip from "@/components/Clip";
 import { useEffect, useRef } from "react";
 import { opening, tunnel, inPlace, scroll, pointer, smoothstep, clamp01, STEPS, TUNNEL_STEP, CARDS_STEP } from "@/lib/state";
@@ -23,6 +24,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
   const introRef = useRef<HTMLDivElement>(null);
   const vRef1 = useRef<HTMLVideoElement>(null);
   const vRef2 = useRef<HTMLVideoElement>(null);
+  useEffect(() => fetchLater([vRef1.current, vRef2.current], 300, 9000), []);
   const activeRef = useRef(1);
   const plungeTriggered = useRef(false);
   const activeStepRef = useRef(0);
@@ -412,7 +414,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
         <video
           ref={vRef1}
           crossOrigin="anonymous"
-          preload="metadata"
+          preload="none"
           muted
           playsInline
           className="absolute object-cover"
@@ -426,12 +428,12 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
             maxHeight: "none"
           }}
         >
-          <Clip name="underwater" />
+          <Clip name="underwater" own="/m/underwater-l.mp4" />
         </video>
         <video
           ref={vRef2}
           crossOrigin="anonymous"
-          preload="metadata"
+          preload="none"
           muted
           playsInline
           className="absolute object-cover"
@@ -445,7 +447,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
             maxHeight: "none"
           }}
         >
-          <Clip name="underwater" />
+          <Clip name="underwater" own="/m/underwater-l.mp4" />
         </video>
         {/* Deep blue color overlay to match the waterfall backdrop's tint */}
         <div

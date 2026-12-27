@@ -17,7 +17,7 @@ export default function SoundToggle() {
 
   useEffect(() => {
     let audio: HTMLAudioElement;
-    try { audio = new Audio("/ambient.mp3"); } catch { return; } // no sound here, the site carries on
+    try { audio = new Audio(); audio.preload = "none"; audio.src = "/ambient.mp3"; } catch { return; } // no sound here, the site carries on
     audio.loop = true;
     audio.volume = 0.35;
     audioRef.current = audio;

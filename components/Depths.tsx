@@ -119,7 +119,7 @@ export default function Depths() {
       if (s > 17 && !opening.active) loadCards();
       if (s > 17.9 && s < 19.4 && !tunnel.active && !opening.active) loadShark(); // ready while you are still reading
       if (shark) {
-        if (passing >= 0) { passing = (now - passedAt) / 1000; dark.style.visibility = "visible"; shark.draw(passing); if (passing > shark.LONG) { dark.style.visibility = "hidden"; dropShark(); } }
+        if (passing >= 0) { passing = Math.max(0, (now - passedAt) / 1000); dark.style.visibility = "visible"; shark.draw(passing); if (passing > shark.LONG) { dark.style.visibility = "hidden"; dropShark(); } }
         else if (called && now - called < 5000) begin(); // it was still getting ready when you left: it comes a moment later
         else if (s < 16 || s > 21.9) dropShark();
       }

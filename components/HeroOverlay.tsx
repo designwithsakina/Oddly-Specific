@@ -41,11 +41,12 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
     const again = () => { if (reduce) return; gsap.killTweensOf(items); gsap.set(items, { yPercent: 130, opacity: 0 }); setTimeout(rise, 700); };
     window.addEventListener("opening-again", again);
 
-    let raf = 0, rippled = 0, seen = true; const touch = window.matchMedia("(pointer:coarse)").matches;
+    let raf = 0, rippled = 0, seen = true, moving = false; const touch = window.matchMedia("(pointer:coarse)").matches;
     const tick = () => {
       if (root.current) {
         const textFade = (1 - smoothstep(0.04, 0.4, scroll.hero)) * smoothstep(0.4, 1, opening.reveal);
         seen = textFade > 0.01;
+        const m = touch && scroll.hero > 0.004; if (m !== moving) { moving = m; root.current.classList.toggle("hero-moving", m); } // on a phone the shine and the ripple hold still while the words leave
         root.current.style.opacity = String(textFade);
         root.current.style.transform = `translateY(${-scroll.hero * 50}px)`;
         root.current.style.visibility = textFade > 0.01 ? "visible" : "hidden";
@@ -61,7 +62,7 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
 
       // Animate the SVG liquid filter base frequency for fluid organic motion
       const turb = document.getElementById("liquid-turb");
-      if (turb && !reduce && seen && performance.now() - rippled > (touch ? 110 : 0)) {
+      if (turb && !reduce && seen && !moving && performance.now() - rippled > (touch ? 110 : 0)) {
         rippled = performance.now();
         const time = Date.now() * 0.0012;
         const baseFreqX = 0.035 + Math.sin(time * 0.6) * 0.008;
@@ -85,13 +86,13 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
           Placed outside `root` so it can fade independently. */}
       <div 
         ref={blurOverlay}
-        className="pointer-events-none fixed inset-0 z-20 bg-[#0a0916]/10 backdrop-blur-[8px]" 
+        className="hero-soft pointer-events-none fixed inset-0 z-20 bg-[#0a0916]/10 backdrop-blur-[8px]" 
         style={isAboutRoute ? { opacity: 0 } : undefined}
       />
 
       <div
         ref={root}
-        className="pointer-events-none fixed inset-0 z-30 flex flex-col items-center px-[6vw] py-[3.2vh] text-center"
+        className="hero-words pointer-events-none fixed inset-0 z-30 flex flex-col items-center px-[6vw] py-[3.2vh] text-center"
         style={isAboutRoute ? { opacity: 0, pointerEvents: "none" } : undefined}
       >
 
@@ -112,7 +113,7 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
       </header>
 
       {/* centred headline block, seated in the lower-middle beneath the monolith */}
-      <div className="flex flex-1 flex-col items-center justify-end pb-[9vh]">
+      <div className="flex flex-1 flex-col items-center justify-end pb-[24vh] sm:pb-[17vh]">
         <div ref={reveal} className="flex flex-col items-center">
           {/* framed eyebrow */}
           <div className="overflow-hidden pb-2">
