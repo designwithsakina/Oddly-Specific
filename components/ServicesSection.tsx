@@ -1,9 +1,8 @@
 "use client";
 
-import { fetchLater } from "@/lib/films";
-import Clip from "@/components/Clip";
+import { load, whenNear } from "@/lib/films";
 import { useEffect, useRef, useState } from "react";
-import { scroll, pointer, damp, services, smoothstep } from "@/lib/state";
+import { opening, scroll, pointer, damp, services, smoothstep, tunnel } from "@/lib/state";
 import ServicesSea from "./ServicesSea";
 import ServicesCarousel from "./ServicesCarousel";
 
@@ -208,7 +207,12 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
   const bgRef = useRef<HTMLDivElement>(null);
   const vRef1 = useRef<HTMLVideoElement>(null);
   const vRef2 = useRef<HTMLVideoElement>(null);
-  useEffect(() => fetchLater([vRef1.current, vRef2.current], 5000, 16000), []);
+  // fetched once for both layers: a little while after you swim into the tunnel, or as soon as you head this way by the menu or from the other side
+  useEffect(() => {
+    let since = 0, called = isServicesRoute; const call = () => { called = true; }; window.addEventListener("services-wake", call);
+    const end = whenNear(() => { if (tunnel.active && !since) since = performance.now(); const s = scroll.raw / window.innerHeight; return called || (!!since && performance.now() - since > 5000) || (!opening.active && s > 16 && s < 28); }, () => load("services", [vRef1.current, vRef2.current]));
+    return () => { end(); window.removeEventListener("services-wake", call); };
+  }, []);
   const contentRef = useRef<HTMLDivElement>(null);
   const blurPatchRef = useRef<HTMLDivElement>(null);
   const darkRef = useRef<HTMLCanvasElement>(null);
@@ -346,7 +350,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         } else {
           // Play the active video immediately without waiting for durations to load
           if (activeRef.current === 1) {
-            if (v1.paused) v1.play().catch(() => {});
+            if (v1.paused && v1.src) v1.play().catch(() => {});
             
             if (v1.duration && v2.duration) {
               const crossfadeTime = 1.5;
@@ -552,9 +556,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
             maxWidth: "none",
             maxHeight: "none"
           }}
-        >
-          <Clip name="services-water" own="/services/water.mp4" />
-        </video>
+         />
         <video
           ref={vRef2}
           preload="none"
@@ -570,9 +572,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
             maxWidth: "none",
             maxHeight: "none"
           }}
-        >
-          <Clip name="services-water" own="/services/water.mp4" />
-        </video>
+         />
         <div ref={seaRef} className="absolute inset-0">
           <ServicesSea />
         </div>

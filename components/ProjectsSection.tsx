@@ -1,7 +1,6 @@
 "use client";
 
-import { fetchLater } from "@/lib/films";
-import Clip from "@/components/Clip";
+import { load, whenNear } from "@/lib/films";
 import { useEffect, useRef } from "react";
 import { opening, tunnel, inPlace, scroll, pointer, smoothstep, clamp01, STEPS, TUNNEL_STEP, CARDS_STEP } from "@/lib/state";
 
@@ -24,7 +23,8 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
   const introRef = useRef<HTMLDivElement>(null);
   const vRef1 = useRef<HTMLVideoElement>(null);
   const vRef2 = useRef<HTMLVideoElement>(null);
-  useEffect(() => fetchLater([vRef1.current, vRef2.current], 300, 9000), []);
+  // fetched once for both layers, while you are at the waterfall: the next thing you do is dive into it. Also when a visit starts, or lands, around here
+  useEffect(() => whenNear(() => (opening.active ? opening.stop >= 6 : scroll.raw / window.innerHeight < 22), () => load("underwater", [vRef1.current, vRef2.current])), []);
   const activeRef = useRef(1);
   const plungeTriggered = useRef(false);
   const activeStepRef = useRef(0);
@@ -413,7 +413,6 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
       >
         <video
           ref={vRef1}
-          crossOrigin="anonymous"
           preload="none"
           muted
           playsInline
@@ -427,12 +426,9 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
             maxWidth: "none",
             maxHeight: "none"
           }}
-        >
-          <Clip name="underwater" own="/m/underwater-l.mp4" />
-        </video>
+         />
         <video
           ref={vRef2}
-          crossOrigin="anonymous"
           preload="none"
           muted
           playsInline
@@ -446,9 +442,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
             maxWidth: "none",
             maxHeight: "none"
           }}
-        >
-          <Clip name="underwater" own="/m/underwater-l.mp4" />
-        </video>
+         />
         {/* Deep blue color overlay to match the waterfall backdrop's tint */}
         <div
           className="absolute inset-0 pointer-events-none"

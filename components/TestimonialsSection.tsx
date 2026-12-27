@@ -1,8 +1,8 @@
 "use client";
 
-import Clip from "@/components/Clip";
+import { load } from "@/lib/films";
 import { useEffect, useRef } from "react";
-import { scroll, pointer, damp, smoothstep, designer } from "@/lib/state";
+import { scroll, pointer, damp, smoothstep, designer, cards } from "@/lib/state";
 
 /** The sharks behind the tarot cards. They fade up out of Services; the cards themselves are in components/Depths.tsx. */
 export default function TestimonialsSection() {
@@ -11,7 +11,7 @@ export default function TestimonialsSection() {
 
   useEffect(() => {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0, lastTime = performance.now();
+    let raf = 0, lastTime = performance.now(), asked = false;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.03, (now - lastTime) / 1000);
@@ -22,9 +22,9 @@ export default function TestimonialsSection() {
       if (!bg || !v) return;
       bg.style.opacity = String(opacity);
       bg.style.display = opacity > 0.005 ? "block" : "none";
-      if (s > 23.5 && v.preload !== "auto") v.preload = "auto"; // fetched while you look at the services
+      if (!asked && ((s > 23.5 && s < 29.5) || cards.active)) { asked = true; load("sharks", [v]); } // fetched while you look at the services
       const play = opacity > 0.005 && !calm;
-      if (play && v.paused) v.play().catch(() => {});
+      if (play && v.paused && v.src) v.play().catch(() => {});
       else if (!play && !v.paused) v.pause();
       if (opacity <= 0.005) return;
       if (inside) { pointer.x = damp(pointer.x, pointer.tx, 4, dt); pointer.y = damp(pointer.y, pointer.ty, 4, dt); }
@@ -38,9 +38,7 @@ export default function TestimonialsSection() {
 
   return (
     <div ref={bgRef} id="shark-film" className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 46, opacity: 0, display: "none", background: "#020817" }}>
-      <video ref={film} preload="none" muted loop playsInline className="absolute object-cover" style={{ width: "calc(100% + 80px)", height: "calc(100% + 80px)", top: "-40px", left: "-40px", maxWidth: "none", maxHeight: "none" }}>
-        <Clip name="sharks" own="/cards/sharks.mp4" tall />
-      </video>
+      <video ref={film} preload="none" muted loop playsInline className="absolute object-cover" style={{ width: "calc(100% + 80px)", height: "calc(100% + 80px)", top: "-40px", left: "-40px", maxWidth: "none", maxHeight: "none" }} />
     </div>
   );
 }

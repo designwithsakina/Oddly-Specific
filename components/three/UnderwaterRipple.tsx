@@ -328,7 +328,7 @@ export default function UnderwaterRipple({ video1, video2, activeThreshold = 0.0
     meshRef.current.quaternion.copy(cam.quaternion).multiply(localQuat);
 
     // Opacity gating — safe here, no render target changes
-    const active = progress > activeThreshold && progress < 0.995;
+    const active = progress > activeThreshold && progress < 0.995 && (video1?.readyState ?? 0) >= 2 && (video2?.readyState ?? 0) >= 2; // until the film is here, its still shows
     displayMat.uniforms.uOpacity.value = active
       ? THREE.MathUtils.clamp((progress - activeThreshold) * 1.5, 0, 1) * exitOpacity
       : 0.0;
