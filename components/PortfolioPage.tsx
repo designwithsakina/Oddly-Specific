@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import SmoothScroll from "@/components/SmoothScroll";
 import HeroOverlay from "@/components/HeroOverlay";
+import PlainText from "@/components/PlainText";
 import SmokeyCursor from "@/components/SmokeyCursor";
 import Tunnel from "@/components/Tunnel";
 import ShellMenu from "@/components/ShellMenu";
@@ -97,6 +98,7 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
 
   return (
     <>
+      <PlainText ready={!showSplash} />
       {showSplash && <SplashScreen onEnter={() => setShowSplash(false)} />}
       
       <SmoothScroll>
@@ -116,10 +118,10 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
         {!showSplash && <SoundToggle />}
         <ShellMenu />
 
-        <main className="relative z-40">
+        <div className="relative z-40">
           {/* the scroll length of the page. The first 5.2 screens belong to the opening, which plays in place */}
           <div className="min-h-[3140vh] pointer-events-none" aria-hidden />
-        </main>
+        </div>
       </SmoothScroll>
     </>
   );

@@ -1,7 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import "./depths.css";
+import "./shows.css";
+import { ABOUT, NAME, SITE, meta } from "@/lib/site";
 
 const display = Fraunces({
   subsets: ["latin"],
@@ -18,10 +20,14 @@ const sans = Inter({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Oddly Specific — Making ideas harder to ignore",
-  description:
-    "Oddly Specific is a boutique creative studio working in brands, stories, interfaces and other rabbit holes.",
+export const metadata: Metadata = { metadataBase: new URL(SITE), ...meta("/"), applicationName: NAME, creator: NAME, formatDetection: { telephone: false } };
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#06060f" };
+
+const STUDIO = {
+  "@context": "https://schema.org", "@type": "ProfessionalService", name: NAME, description: ABOUT, slogan: "For a different frame of mind", url: SITE, image: `${SITE}/share.jpg`, logo: `${SITE}/icon-512.png`,
+  address: { "@type": "PostalAddress", addressLocality: "Mumbai", addressCountry: "IN" },
+  knowsAbout: ["Brand identity", "Website design", "Pitch decks", "Director's treatments", "Art direction", "Campaigns"],
 };
 
 export default function RootLayout({
@@ -38,7 +44,9 @@ export default function RootLayout({
             __html: `["sessionStorage","localStorage"].forEach(function(k){try{window[k].setItem("~","1");window[k].removeItem("~")}catch(e){var m={};Object.defineProperty(window,k,{configurable:true,value:{getItem:function(a){return a in m?m[a]:null},setItem:function(a,b){m[a]=String(b)},removeItem:function(a){delete m[a]},clear:function(){m={}}}})}});["replaceState","pushState"].forEach(function(k){var f=history[k];history[k]=function(){try{return f.apply(history,arguments)}catch(e){}}})`,
           }}
         />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STUDIO) }} />
         {children}
+        <noscript><p style={{ position: "fixed", inset: 0, zIndex: 300, display: "grid", placeContent: "center", padding: "0 10vw", textAlign: "center", background: "#050a1e" }}>This place runs on JavaScript. Turn it on to dive in.</p></noscript>
         {/* blue-purple gradient wash, then film grain + vignette */}
         <div className="aurora" aria-hidden />
         <div className="grain" aria-hidden />

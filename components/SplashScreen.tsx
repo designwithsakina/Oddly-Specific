@@ -128,11 +128,11 @@ export default function SplashScreen({ onEnter }: { onEnter: () => void }) {
           <p className="mx-auto max-w-[34em] font-sans text-[clamp(0.52rem,0.7vw,0.72rem)] font-light uppercase leading-relaxed tracking-[0.45em] text-[#bcd0ff]/70 [text-wrap:balance] sm:max-w-none sm:whitespace-nowrap">
             A Place for Details, Stories, and The Occasional Surprise.
           </p>
-          <h1 className="font-display text-[clamp(1.3rem,2.2vw,2.05rem)] font-light leading-[1.65] tracking-wide">
+          <p className="font-display text-[clamp(1.3rem,2.2vw,2.05rem)] font-light leading-[1.65] tracking-wide">
             <span className="hero-glow-text">You don&apos;t</span> <span className="holo-highlight font-normal italic">have</span> <span className="hero-glow-text">to interact with everything.</span>
             <br />
             <span className="hero-glow-text">But you</span> <span className="holo-highlight font-normal italic">might</span> <span className="hero-glow-text">want to.</span>
-          </h1>
+          </p>
         </div>
 
         <div className="flex flex-col items-center gap-6">

@@ -135,7 +135,7 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
           {/* headline — two centred lines, italic accent for character.
               masks carry bottom padding (with matching negative margin) so
               descenders like the g's are never clipped. */}
-            <h1 
+            <p 
               className="font-display font-light leading-[1.06] tracking-[-0.015em] text-white text-[clamp(2.1rem,5.2vw,4.4rem)]"
               style={{ textShadow: "0 12px 40px rgba(3, 3, 15, 0.9), 0 4px 16px rgba(3, 3, 15, 0.7), 0 0 60px rgba(3, 3, 15, 0.4)" }}
             >
@@ -150,7 +150,7 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
                   harder to ignore.
                 </span>
               </span>
-            </h1>
+            </p>
 
           {/* subline — glowing accent line above it, plus a soft shadow so it
               lifts off the bright image rather than blending in */}
