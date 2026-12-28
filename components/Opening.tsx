@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import InteractiveTypography from "./InteractiveTypography";
 import GlassButterflyCursor from "./GlassButterflyCursor";
 import { opening } from "@/lib/state";
 // @ts-ignore plain JS: the 3D scene and the stops
@@ -37,7 +36,7 @@ export default function Opening({ start }: { start: number | null }) {
       onReady: () => setReady(true),
       onStop: (n: number) => {
         if (n >= 5) setNearWater(true);
-        setSaid(n >= 3 ? (n < 6 ? STAIRS[n - 3] : WATER[n - 6].title) : "");
+        setSaid(n >= 3 ? (n < 5 ? STAIRS[n - 3] : n === 5 ? STAIRS.join(" ") : WATER[n - 6].title) : ""); // the stairs are one move, so their three lines are read together
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -56,7 +55,7 @@ export default function Opening({ start }: { start: number | null }) {
       {WATER.map(({ title, body }, i) => (
         <section key={title} ref={(e) => { lines.current[i + 3] = e; }} className="opening-line opening-water">
           <h2 className={HEADING}>{title}</h2>
-          <InteractiveTypography text={body} className="mt-6 max-w-[36em] text-center font-sans text-[clamp(0.95rem,1.35vw,1.15rem)] font-light leading-relaxed [text-wrap:balance]" />
+          <p className="mt-6 max-w-[36em] text-center font-sans text-[clamp(0.95rem,1.35vw,1.15rem)] font-light leading-relaxed text-white/95 [text-wrap:balance]" style={{ textShadow: "0 2px 4px rgba(6, 18, 56, 0.4), 0 6px 12px rgba(6, 18, 56, 0.4), 0 12px 24px rgba(6, 18, 56, 0.4)" }}>{body}</p>
         </section>
       ))}
 

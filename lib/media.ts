@@ -21,6 +21,9 @@ export const cutFor = (name: Film, tall = true): Cut => { const f = FILMS[name] 
 export const filmAt = (name: Film, cut: Cut = cutFor(name)) => at((FILMS[name] as Record<string, readonly string[]>)[cut][0]);
 export const stillAt = (name: Film, cut: Cut = cutFor(name)) => (FILMS[name] as Record<string, readonly string[]>)[cut][1];
 
+/** the wallpaper that moves, in the gift shop: a light copy to look at, and the one you take home */
+export const LOOP = { look: at("/gifts/rush-hour-s.mp4"), take: at("/gifts/rush-hour.mp4") };
+
 /** the background sound */
 export const SOUND = at("/ambient.mp3");
 

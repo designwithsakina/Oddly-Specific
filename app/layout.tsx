@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import "./depths.css";
 import "./shows.css";
+import "./shop.css";
 import { ABOUT, NAME, SITE, meta } from "@/lib/site";
 
 const display = Fraunces({
