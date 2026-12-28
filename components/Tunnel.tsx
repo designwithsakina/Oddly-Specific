@@ -113,7 +113,7 @@ export default function Tunnel() {
         <p className="k" id="rk" /><h2 className="hero-glow-text" id="rt" /><p className="r" id="rr" /><p className="l" id="rl" />
       </section>
       <section id="ask">
-        <p className="k">That was all six doors</p>
+        <p className="k">That was all five doors</p>
         <h2 className="hero-glow-text">Keep scrolling, or follow the jellyfish?</h2>
         <p className="l">She’s on her way to show you what we can make for you.</p>
         <div className="row view-all"><button id="yes" type="button" /><button id="no" type="button" /></div>

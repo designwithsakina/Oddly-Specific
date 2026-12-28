@@ -6,7 +6,7 @@ export const ABOUT = "Oddly Specific is a boutique creative studio in Mumbai wor
 export const PAGES = {
   "/": { name: NAME, title: `${NAME} | ${TAGLINE}`, text: ABOUT },
   "/about": { name: "About", title: `About | ${NAME}`, text: "The details most people overlook are the ones we like best. Meet Oddly Specific, a boutique creative studio in Mumbai." },
-  "/work": { name: "Work", title: `Work | ${NAME}`, text: "Swim through five doors of selected work, from branding and websites to campaigns and pitch decks, and a gift shop where everything is free." },
+  "/work": { name: "Work", title: `Work | ${NAME}`, text: "Swim through four doors of selected work, from branding and websites to campaigns and pitch decks, and a gift shop where everything is free." },
   "/services": { name: "Services", title: `Services | ${NAME}`, text: "Brand identity, websites, pitch decks, director’s treatments, campaigns and AI-assisted production, made by one studio." },
   "/testimonials": { name: "Testimonials", title: `What the cards reveal | ${NAME}`, text: "Pull a card and read what clients say about working with Oddly Specific." },
   "/designer": { name: "Know your designer", title: `Know your designer | ${NAME}`, text: "The multidisciplinary designer behind Oddly Specific runs on coffee, poems and three cats." },
