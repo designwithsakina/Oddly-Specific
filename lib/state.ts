@@ -50,6 +50,8 @@ export const opening = {
   stop: openAt,
   /** its picture is drawn and ready to be seen. */
   ready: false,
+  /** a few frames of it have really been drawn, so the pictures on the splash can let go. */
+  shown: false,
   /** 0 while the splash is up, 1 once the clouds have parted. */
   reveal: opens && !openAt ? 0 : 1,
   /** 0..1, how much the waterfall scene and its butterfly are here. */

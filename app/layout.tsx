@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
+import "./splash.css";
 import "./depths.css";
 import "./shows.css";
 import "./shop.css";
@@ -37,12 +38,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${sans.variable}`}>
       <body>
+        {/* and whether this visit begins at the splash or somewhere further down is known before anything is painted. */}
         {/* phones and in-app views can refuse storage, or too many address changes, by throwing. That must never take the page down. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `["sessionStorage","localStorage"].forEach(function(k){try{window[k].setItem("~","1");window[k].removeItem("~")}catch(e){var m={};Object.defineProperty(window,k,{configurable:true,value:{getItem:function(a){return a in m?m[a]:null},setItem:function(a,b){m[a]=String(b)},removeItem:function(a){delete m[a]},clear:function(){m={}}}})}});["replaceState","pushState"].forEach(function(k){var f=history[k];history[k]=function(){try{return f.apply(history,arguments)}catch(e){}}})`,
+            __html: `["sessionStorage","localStorage"].forEach(function(k){try{window[k].setItem("~","1");window[k].removeItem("~")}catch(e){var m={};Object.defineProperty(window,k,{configurable:true,value:{getItem:function(a){return a in m?m[a]:null},setItem:function(a,b){m[a]=String(b)},removeItem:function(a){delete m[a]},clear:function(){m={}}}})}});["replaceState","pushState"].forEach(function(k){var f=history[k];history[k]=function(){try{return f.apply(history,arguments)}catch(e){}}});(function(){var p=location.pathname.slice(1),w=["wasScrolled","wasWorkScrolled","wasServicesScrolled","wasTestimonialsScrolled","wasDesignerScrolled"].some(function(k){return sessionStorage.getItem(k)=="true"});document.documentElement.classList.add(w||["about","work","services","testimonials","designer","contact"].indexOf(p)>-1?"past":"splash-active")})()`,
           }}
         />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STUDIO) }} />

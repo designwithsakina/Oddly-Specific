@@ -32,37 +32,9 @@ function ScrambleText({ text }: { text: string }) {
   return <span>{shown}</span>;
 }
 
-/** A light night sky that is there from the very first moment, while the real one gets ready behind it. */
-function FirstStars() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = ref.current, x = c?.getContext("2d");
-    if (!c || !x) return;
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const stars = Array.from({ length: innerWidth < 700 ? 150 : 300 }, (_, i) => {
-      const y = Math.random(), band = i % 5 < 3;
-      return { x: band ? 0.5 + (0.5 - y) * 0.22 + (Math.random() - 0.5) * 0.3 : Math.random(), y: y * 0.8, r: 0.4 + Math.random() ** 4 * 1.3, p: Math.random() * 7, s: 0.5 + Math.random() };
-    });
-    let raf = 0, last = 0;
-    const draw = (t: number) => {
-      raf = calm ? 0 : requestAnimationFrame(draw);
-      if (t - last < 40) return;
-      last = t;
-      const d = Math.min(devicePixelRatio || 1, 2), w = innerWidth * d, h = innerHeight * d;
-      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-      x.clearRect(0, 0, w, h);
-      x.fillStyle = "#dceaff";
-      for (const s of stars) { x.globalAlpha = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 0.0012 * s.s + s.p)); x.beginPath(); x.arc(s.x * w, s.y * h, s.r * d, 0, 7); x.fill(); }
-    };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-  return <canvas ref={ref} className="absolute inset-0 h-full w-full" aria-hidden />;
-}
-
 export default function SplashScreen({ onEnter }: { onEnter: () => void }) {
   const [mounted, setMounted] = useState(false);
-  const [ready, setReady] = useState(opening.ready);
+  const [ready, setReady] = useState(opening.shown);
   const [waiting, setWaiting] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -82,7 +54,7 @@ export default function SplashScreen({ onEnter }: { onEnter: () => void }) {
   };
   const enter = () => {
     asked.current = true;
-    if (opening.ready) leave();
+    if (opening.shown) leave();
     else setWaiting(true);
   };
 
@@ -95,11 +67,11 @@ export default function SplashScreen({ onEnter }: { onEnter: () => void }) {
     setTouch(!matchMedia("(hover: hover) and (pointer: fine)").matches);
     document.documentElement.classList.add("splash-active");
     const onReady = () => { setReady(true); if (asked.current) leave(); };
-    window.addEventListener("opening-ready", onReady);
-    if (opening.ready) onReady();
-    const auto = setTimeout(enter, 8000);
+    window.addEventListener("opening-shown", onReady);
+    if (opening.shown) onReady();
+    const auto = setTimeout(enter, Math.max(1500, 5000 - performance.now())); // five seconds from the moment the page was asked for
     return () => {
-      window.removeEventListener("opening-ready", onReady);
+      window.removeEventListener("opening-shown", onReady);
       clearTimeout(auto);
       document.documentElement.classList.remove("splash-active");
     };
@@ -114,12 +86,10 @@ export default function SplashScreen({ onEnter }: { onEnter: () => void }) {
     b.style.setProperty("--mouse-y", `${e.clientY - r.top}px`);
   };
 
-  if (!mounted) return null;
-
   return (
     <div className="splash fixed inset-0 z-[100] overflow-hidden" data-leaving={leaving || undefined}>
       <div className="splash-night absolute inset-0" style={{ opacity: ready ? 0 : 1 }}>
-        <FirstStars />
+        <div className="splash-plane" aria-hidden><div className="splash-bank"><i /></div><div className="splash-bank"><i /></div></div>
       </div>
       <div className="splash-shade absolute inset-0" aria-hidden />
 
@@ -151,7 +121,7 @@ export default function SplashScreen({ onEnter }: { onEnter: () => void }) {
             </span>
             <span className="glass-btn-sound-content">
               <span className="glass-btn-sound-text">
-                <ScrambleText text={isHovered || touch || waiting ? "Dive In" : "Hover to discover"} />
+                {mounted ? <ScrambleText text={isHovered || touch || waiting ? "Dive In" : "Hover to discover"} /> : <><span className="for-mouse">Hover to discover</span><span className="for-touch">Dive In</span></>}
               </span>
             </span>
           </button>

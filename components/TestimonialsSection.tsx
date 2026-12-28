@@ -1,6 +1,7 @@
 "use client";
 
 import { load } from "@/lib/films";
+import { filmAt } from "@/lib/media";
 import { useEffect, useRef } from "react";
 import { scroll, pointer, damp, smoothstep, designer, cards } from "@/lib/state";
 
@@ -11,7 +12,8 @@ export default function TestimonialsSection() {
 
   useEffect(() => {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0, lastTime = performance.now(), asked = false;
+    let raf = 0, lastTime = performance.now(), asked = false, was = -1, stuck = 0, tries = 0;
+    if (film.current) { film.current.defaultMuted = true; film.current.muted = true; } // a film may only start by itself when it is silent, and the browser has to be told so
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.03, (now - lastTime) / 1000);
@@ -26,6 +28,19 @@ export default function TestimonialsSection() {
       const play = opacity > 0.005 && !calm;
       if (play && v.paused && v.src) v.play().catch(() => {});
       else if (!play && !v.paused) v.pause();
+      // if it says it plays but the picture stands still, wake it. The third time it comes straight from its address instead of the kept copy
+      if (play && asked) {
+        stuck = v.currentTime === was ? stuck + dt : 0;
+        was = v.currentTime;
+        if (stuck > 1.6 && tries < 6) {
+          stuck = 0;
+          tries++;
+          if (tries === 3) { v.crossOrigin = "anonymous"; v.src = filmAt("sharks"); }
+          else if (tries % 2 === 0 && v.src) v.load();
+          v.muted = true;
+          v.play().catch(() => {});
+        }
+      }
       if (opacity <= 0.005) return;
       if (inside) { pointer.x = damp(pointer.x, pointer.tx, 4, dt); pointer.y = damp(pointer.y, pointer.ty, 4, dt); }
       // the water leans gently away from the mouse

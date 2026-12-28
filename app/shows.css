@@ -8,16 +8,21 @@
 #tunnel .show .k { margin: 0; display: block; font: 500 .72rem/1.5 var(--font-sans), sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #8fc4ff; }
 #tunnel .show .k::before { display: none; }
 #tunnel .show .l { margin: 0; max-width: none; font: 400 1rem/1.6 var(--font-sans), sans-serif; color: rgba(255, 255, 255, .86); text-wrap: pretty; }
-.show .round { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: #eaf5ff; background: rgba(8, 28, 68, .66); border: 1px solid rgba(170, 215, 255, .34); transition: background .25s, border-color .25s; }
+.show .round { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: #eaf5ff; }
+/* the small round ones (close, back, next) are the same glass button: the same light runs round their edge (lib/edge.js) */
+#tunnel .round { position: relative; border: 0; background: linear-gradient(135deg, rgba(10, 50, 88, .78), rgba(8, 22, 46, .82)); transition: transform .4s cubic-bezier(.16, 1, .3, 1), background .3s; }
+#tunnel .round::before, #tunnel .round::after, #folio .grip::before, #folio .grip::after { content: ""; position: absolute; inset: -12px; background: var(--flow); -webkit-mask: var(--halo, linear-gradient(transparent, transparent)) 0 0 / 100% 100% no-repeat; mask: var(--halo, linear-gradient(transparent, transparent)) 0 0 / 100% 100% no-repeat; pointer-events: none; opacity: .62; transition: opacity .4s; }
+#tunnel .round::after, #folio .grip::after { inset: 0; opacity: .95; -webkit-mask-image: var(--cut, linear-gradient(transparent, transparent)); mask-image: var(--cut, linear-gradient(transparent, transparent)); }
+#tunnel .round:active { transform: scale(.94); } #tunnel .round svg { position: relative; z-index: 1; }
 .show .round svg, .show .grip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.show .shut { position: absolute; z-index: 60; right: max(16px, 2.4vw); top: max(20px, env(safe-area-inset-top)); }
+#tunnel .show .shut { position: absolute; z-index: 60; right: max(16px, 2.4vw); top: max(20px, env(safe-area-inset-top)); }
 .show :focus-visible { outline: 2px solid #6fd0ff; outline-offset: 4px; }
 .show .glass-btn-sound-content { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: linear-gradient(135deg, rgba(10, 50, 88, .74), rgba(8, 22, 46, .78)) !important; will-change: auto !important; }
 .show .glass-btn-sound-text { width: auto !important; min-width: 0 !important; text-align: center; white-space: pre; }
 /* these headings stand on brighter water, so the letters between two passes of the light are lit a little more, as they are over the waterfall */
 .show .hero-glow-text { background-image: radial-gradient(circle at center, rgba(255,255,255,1) 0%, rgba(255,255,255,.72) 20%, rgba(255,255,255,0) 65%), radial-gradient(circle at center, rgba(255,255,255,.95) 0%, rgba(255,255,255,.65) 20%, rgba(255,255,255,0) 65%), linear-gradient(to right, rgba(214, 233, 255, .84), rgba(214, 233, 255, .84)); }
 .show > .bead { z-index: 900; }
-@media (hover: hover) and (pointer: fine) { .show, .show * { cursor: none !important; } .show .round:hover { background: rgba(60, 120, 205, .5); border-color: rgba(200, 232, 255, .7); } }
+@media (hover: hover) and (pointer: fine) { .show, .show * { cursor: none !important; } #tunnel .round:hover { transform: scale(1.06); background: linear-gradient(135deg, rgba(24, 84, 140, .86), rgba(22, 44, 92, .88)); } #tunnel .round:hover::before { opacity: 1; } }
 #tunnel #project.above { z-index: 90; }
 html:has(.show.on):not(:has(#project.above.on)) canvas.z-\[9999\] { opacity: 0 !important; }
 html:has(.show.on) .shell-menu { opacity: 0; pointer-events: none; visibility: hidden; }
@@ -49,7 +54,7 @@ html:has(.show.on) .shell-menu { opacity: 0; pointer-events: none; visibility: h
 #folio .info h2 { font-size: clamp(2.1rem, 3.7vw, 3.7rem); margin: .26em 0 .42em; } #folio .info .act { height: 52px; margin-top: 26px; } #folio .real .act { pointer-events: auto; display: inline-block; } #folio .info .hint { margin: 16px 0 0; font: 400 .86rem/1.6 var(--font-sans), sans-serif; color: rgba(224, 241, 255, .84); min-height: 3.2em; }
 #folio .real { z-index: 20; } #folio .real > :not(.act) { opacity: 0; }
 #folio .dry .info h2 { background: none; -webkit-text-fill-color: #1c2c56; color: #1c2c56; animation: none !important; filter: none; } #tunnel #folio .dry .l { color: #2c3d68; } #tunnel #folio .dry .k { color: #3459ad; } #folio .dry .info .hint { color: #3d4d77; }
-.show .grip { position: absolute; z-index: 25; left: 0; top: 0; width: 58px; height: 58px; border-radius: 50%; background: rgba(255, 255, 255, .95); color: #0b2a5c; display: grid; place-items: center; box-shadow: 0 8px 26px rgba(4, 26, 76, .35); touch-action: none; }
+.show .grip { position: absolute; z-index: 25; left: 0; top: 0; width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(135deg, rgba(10, 50, 88, .90), rgba(8, 22, 46, .92)); color: #eaf5ff; display: grid; place-items: center; box-shadow: 0 8px 26px rgba(4, 26, 76, .35); touch-action: none; }
 @media (max-width: 759px) {
   .show .tabs { justify-content: flex-start; overflow-x: auto; padding: 0 6vw; gap: 24px; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 6vw, #000 92vw, transparent); mask: linear-gradient(90deg, transparent, #000 6vw, #000 92vw, transparent); } .show .tabs::-webkit-scrollbar { display: none; }
   #folio .info { top: max(26px, calc(env(safe-area-inset-top) + 12px)); transform: none; width: auto; right: 22px; } #folio .info .k { padding-right: 70px; } #folio .info h2 { font-size: 2rem; margin: .16em 60px .26em 0; } #tunnel #folio .l { font-size: .93rem; line-height: 1.5; } #folio .info .act { position: absolute; margin: 0; height: 0; } #folio .info .hint { display: none; }
@@ -63,7 +68,7 @@ html:has(.show.on) .shell-menu { opacity: 0; pointer-events: none; visibility: h
 .near { position: absolute; inset: 0; z-index: 200; touch-action: none; } .near .shade { position: absolute; inset: 0; background: radial-gradient(110% 90% at 50% 42%, rgba(5, 20, 54, .90), rgba(3, 7, 26, .98)); opacity: 0; transition: opacity .42s; } .near.on .shade { opacity: 1; }
 .near figure { position: absolute; left: 0; top: 0; margin: 0; overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 1px rgba(170, 215, 255, .24), 0 40px 90px rgba(1, 4, 20, .6); will-change: transform; } .near figure img { width: 100%; height: 100%; object-fit: cover; }
 .near .cap { position: absolute; left: 6vw; right: 6vw; bottom: max(26px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; gap: 20px; opacity: 0; transition: opacity .4s .12s; } .near.on .cap, .near.on .out { opacity: 1; } .near .cap p { margin: 0; text-transform: uppercase; font: 300 clamp(1rem, 1.6vw, 1.5rem)/1.2 var(--font-display), serif; text-wrap: balance; }
-.near .turn { display: flex; align-items: center; gap: 14px; font: 500 .8rem/1 var(--font-sans), sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; } .near .out { position: absolute; right: max(16px, 2.4vw); top: max(20px, env(safe-area-inset-top)); opacity: 0; transition: opacity .4s .12s; }
+.near .turn { display: flex; align-items: center; gap: 14px; font: 500 .8rem/1 var(--font-sans), sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; } #tunnel .near .out { position: absolute; right: max(16px, 2.4vw); top: max(20px, env(safe-area-inset-top)); opacity: 0; transition: opacity .4s .12s; }
 
 /* ---- the wheel ---- */
 /* the places where the tunnel's own water moves behind everything */
@@ -161,3 +166,5 @@ html:has(.near.on) .sound-toggle-wrap { opacity: 0; pointer-events: none; }
 @media (max-width: 759px) {
   #stand .part { perspective: 1500px; perspective-origin: 50% 45%; } #stand .say { bottom: max(22px, env(safe-area-inset-bottom)); z-index: 30; } #stand .acts { order: 2; margin-top: auto; } #stand .sides, #stand .sides.three { order: 3; width: auto; margin: 12px 0 0 60px; pointer-events: auto; } #stand .sides button { padding: .92rem 0; letter-spacing: .1em; text-indent: .1em; } #stand .sides.three button { letter-spacing: .02em; text-indent: .02em; font-size: .64rem; } #stand .hint { display: none; } #stand .name { font-size: .78rem; }
 }
+/* the round buttons beside the long one need their room on smaller laptops */
+@media (max-width: 1240px) and (min-width: 760px) { :is(#menu, #stand) .acts { gap: 10px; } :is(#menu, #stand) .acts .glass-btn-sound-styled { width: 222px; } :is(#menu, #stand) .acts .glass-btn-sound-text { letter-spacing: .1em; } }
