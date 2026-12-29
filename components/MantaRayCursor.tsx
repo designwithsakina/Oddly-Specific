@@ -32,7 +32,7 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
   const tickRef = useRef(0);
   const isHoveringRef = useRef(false);
   const wasActiveRef = useRef(false);
-  const overRef = useRef(0);
+  const overRef = useRef(1);
 
   // Load image
   useEffect(() => {
@@ -110,7 +110,10 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
       const isBeforeWork = rawScroll < section3Start + (tunnel.active ? 0 : 1.4 * vh) && (tunnel.active === false);
       
       const isActive = !isSplashActive && !opening.active && !isPastWork && !isBeforeWork && ((rawScroll >= section3Start && rawScroll < transitionEnd) || isWorkRoute);
-      const opacity = isActive ? cursorFade : 0.0; // Dissolves opacity during transition
+      // behind a portal the bead of light takes over (lib/bead.js), and the manta waits outside
+      const inRoom = document.getElementById("tunnel")?.dataset.mode === "room" && tunnel.active;
+      overRef.current += ((inRoom ? 0 : 1) - overRef.current) * perFrame(inRoom ? 0.3 : 0.1, dt);
+      const opacity = isActive ? cursorFade * overRef.current : 0.0; // Dissolves opacity during transition
 
       // Hide default browser cursor only on transition states
       if (isActive) {
@@ -321,13 +324,6 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
       }
       particlesRef.current = activeParticles;
 
-      // over a card it has to be seen on any picture, white ones too: it stops melting into the light, gets a dark shadow under it and a bright edge
-      const sea = document.getElementById("tunnel"), inRoom = !!sea && sea.dataset.mode === "room";
-      const blend = inRoom ? "normal" : "screen";
-      if (canvas.style.mixBlendMode !== blend) canvas.style.mixBlendMode = blend;
-      overRef.current += ((inRoom && sea.classList.contains("point") ? 1 : 0) - overRef.current) * perFrame(0.14, dt);
-      const over = overRef.current;
-
       // 5. Draw the manta ray cursor in one piece with smooth swim flapping scales
       if (mantaImage && opacity > 0.01 && isHoveringRef.current) {
         ctx.save();
@@ -339,31 +335,12 @@ export default function MantaRayCursor({ isWorkRoute = false }: MantaRayCursorPr
         // scaleX contracts as wings flap up, scaleY stretches out of phase
         const scaleX = 1.0 - Math.abs(Math.sin(timeRef.current)) * swimAmp * 2.5;
         const scaleY = 1.0 + Math.cos(timeRef.current) * swimAmp * 0.5;
-        ctx.scale(scaleX * (1 + over * 0.12), scaleY * (1 + over * 0.12));
-        const draw = () => ctx.drawImage(mantaImage, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
-        if (inRoom) {
-          ctx.shadowBlur = 20 * dpr;
-          ctx.shadowOffsetY = 7 * dpr;
-          ctx.shadowColor = `rgba(0, 6, 30, ${0.45 + over * 0.45})`;
-          draw();
-          ctx.shadowOffsetY = 0;
-          ctx.shadowBlur = 5 * dpr;
-          ctx.shadowColor = `rgba(190, 244, 255, ${over})`;
-          if (over > 0.02) { draw(); draw(); }
-        }
-
+        ctx.scale(scaleX, scaleY);
         // Add soft bioluminescent glow around the ray
         ctx.shadowBlur = 24;
         ctx.shadowColor = "rgba(100, 200, 255, 0.35)";
 
-        draw();
-        if (inRoom) {
-          // its own light, back on top
-          ctx.shadowColor = "transparent";
-          ctx.globalCompositeOperation = "lighter";
-          ctx.globalAlpha = opacity * 0.45;
-          draw();
-        }
+        ctx.drawImage(mantaImage, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
         ctx.restore();
       }
 
