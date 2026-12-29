@@ -2,7 +2,7 @@
 
 import { load, whenNear } from "@/lib/films";
 import { useEffect, useRef } from "react";
-import { opening, tunnel, inPlace, scroll, pointer, smoothstep, clamp01, STEPS, TUNNEL_STEP, CARDS_STEP } from "@/lib/state";
+import { opening, tunnel, services, inPlace, scroll, pointer, smoothstep, clamp01, STEPS, TUNNEL_STEP, CARDS_STEP } from "@/lib/state";
 
 /** Which step of the page a scroll position belongs to. */
 const stepAt = (raw: number, vh: number) => {
@@ -94,8 +94,22 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
     window.addEventListener("steps-jump", jump);
     window.addEventListener("steps-go", step);
 
+    // At the Services cards the scroll waits. First for the jellyfish to arrive, then one scroll sends her light out over all six cards, and the next one moves on.
+    // Only the first time. A new push of the wheel is told apart from the tail of the last one
+    let lastTurn = 0, peak = 0;
+    const fresh = (e: WheelEvent) => { const n = performance.now(), size = Math.abs(e.deltaY), was = n - lastTurn > 180 || size > peak * 1.6 + 8; lastTurn = n; peak = was ? size : Math.max(size, peak * 0.96); return was; };
+    const held = (isNew: boolean, n: number) => {
+      if (activeStepRef.current !== CARDS_STEP - 1 || services.seen) return false;
+      if (!services.lit || !isNew) return true;
+      if (!services.beat) { services.beat = n; services.burst?.(); return true; }
+      if (n - services.beat < 1300) return true;
+      services.seen = true;
+      return false;
+    };
+
     const handleWheel = (e: WheelEvent) => {
       if (inPlace()) return; // home, about and the tunnel have their own steps
+      const isNew = fresh(e);
       // 1. If currently animating, block ALL wheel inputs within/near the snap range to prevent scroll bleed/cancellation
       if (isAnimatingRef.current) {
         e.preventDefault();
@@ -115,6 +129,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
         if (currentScroll >= section3Start - 80) {
           e.preventDefault();
           e.stopPropagation();
+          if (held(isNew, e.timeStamp)) return;
           triggerStepTransition(activeStepRef.current + 1);
         }
       } 
@@ -128,9 +143,9 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
       }
     };
 
-    let touchStart = 0, touchX = 0, sideways: boolean | null = null;
+    let touchStart = 0, touchX = 0, spent = false, sideways: boolean | null = null;
     const handleTouchStart = (e: TouchEvent) => {
-      touchStart = e.touches[0].clientY; touchX = e.touches[0].clientX;
+      touchStart = e.touches[0].clientY; touchX = e.touches[0].clientX; spent = false;
       sideways = (e.target as Element)?.closest?.("[data-swipe]") ? null : false;
     };
 
@@ -161,6 +176,9 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
           if (currentScroll >= section3Start - 80) {
             e.preventDefault();
             e.stopPropagation();
+            const isNew = !spent; // one swipe counts once
+            spent = true;
+            if (held(isNew, e.timeStamp)) return;
             triggerStepTransition(activeStepRef.current + 1);
           }
         } 
@@ -199,6 +217,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
         if (currentScroll >= section3Start - 80) {
           e.preventDefault();
           e.stopPropagation();
+          if (held(!e.repeat, e.timeStamp)) return;
           triggerStepTransition(activeStepRef.current + 1);
         }
       } else if (isUpKey && activeStepRef.current > 0) {

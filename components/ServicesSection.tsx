@@ -224,6 +224,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
   const measured = useRef(0);
   const [found, setFound] = useState(false); // the hint has done its job once a card has been opened
   const onOpen = () => setFound(true);
+  const [cue, setCue] = useState(false), cued = useRef(false); // once she is here and there is something to see, you are told that you can move on
   const activeRef = useRef(1);
   const wasHere = useRef(false);
   const shade = useRef(1);
@@ -448,6 +449,10 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       const cards = cardsContainerRef.current, showing = cardsOpacity * exitOpacity > 0.02;
       if (!showing && shown.current) { shown.current = 0; lit.current.forEach((c) => { c.here = c.bright = false; c.pop = c.k = c.own = c.wave = 0; c.card.style.setProperty("--pop", "0"); c.card.style.opacity = "0"; c.card.style.setProperty("--cards-opacity", "0"); }); }
       if (showing && cardsOpacity > 0.98 && !shown.current) { shown.current = now; measured.current = 0; } // the words have gone and it is dark: now she sets off
+      const since_ = shown.current ? now - shown.current : 0;
+      services.lit = showing && since_ > 1800 && (services.deck || since_ > 5200 || lit.current.filter((c) => c.here).length > 1);
+      if (!showing) services.beat = 0;
+      if (cued.current !== services.lit) setCue((cued.current = services.lit));
       if (cards && showing && shown.current && !services.deck) {
         const h = window.innerHeight, w = window.innerWidth, L = lit.current;
         if (now - measured.current > 1000) {
@@ -663,8 +668,9 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
         <span className="font-display font-light text-[clamp(1.0rem,1.4vw,1.25rem)] tracking-[0.18em] uppercase hero-glow-text select-none">
           It&apos;s waiting.
         </span>
-        <span className="font-sans font-medium text-white text-[clamp(0.6rem,0.8vw,0.75rem)] tracking-[0.2em] uppercase select-none mt-1 by-mouse" style={{ opacity: found ? 0 : 1, transition: "opacity 1.2s" }}>
-          HOVER TO DISCOVER.
+        <span className="font-sans font-medium text-white text-[clamp(0.6rem,0.8vw,0.75rem)] tracking-[0.2em] uppercase select-none mt-1 grid justify-items-center">
+          <span className="by-mouse" style={{ gridArea: "1 / 1", opacity: found || cue ? 0 : 1, transition: "opacity .8s" }}>HOVER TO DISCOVER.</span>
+          <span style={{ gridArea: "1 / 1", opacity: cue ? 1 : 0, transition: "opacity .8s" }}>SCROLL ON.</span>
         </span>
       </div>
 

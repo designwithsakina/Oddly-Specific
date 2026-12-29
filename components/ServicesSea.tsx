@@ -12,7 +12,7 @@ export default function ServicesSea() {
     const lite = window.matchMedia("(pointer:coarse)").matches, calm = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
     let sea: any = null, canvas: HTMLCanvasElement | null = null, building = false, dead = false, raf = 0, last = performance.now(), was = false, idle = 0, show = 0, falls = 0;
 
-    const drop = () => { sea?.end(); canvas?.remove(); sea = canvas = null; services.ready = false; show = 0; };
+    const drop = () => { services.burst = null; sea?.end(); canvas?.remove(); sea = canvas = null; services.ready = false; show = 0; };
     const build = async () => {
       if (sea || building || dead) return;
       building = true;
@@ -27,7 +27,7 @@ export default function ServicesSea() {
         const made = make(c, { lite, calm });
         await made.warm();
         if (dead) return made.end();
-        sea = made; canvas = c; (window as any).__services = made;
+        sea = made; canvas = c; services.burst = () => { services.flash = performance.now(); services.ring = 0; made.burst(); }; (window as any).__services = made;
       } catch (e) { console.warn(e); c.remove(); }
       building = false; services.ready = true;
     };
@@ -65,7 +65,7 @@ export default function ServicesSea() {
     };
     raf = requestAnimationFrame(tick);
 
-    const move = (e: PointerEvent) => { if (was) sea?.move(e); }, down = (e: PointerEvent) => { if (!was || (e.target as HTMLElement).closest?.(".shell-menu, button")) return; if (sea?.tap(e)) { services.flash = performance.now(); services.ring = 0; } }, up = (e: PointerEvent) => { if (e.pointerType !== "mouse") sea?.away(); }, away = () => sea?.away(), size = () => { if (was) sea?.size(); };
+    const move = (e: PointerEvent) => { if (was) sea?.move(e); }, down = (e: PointerEvent) => { if (!was || (e.target as HTMLElement).closest?.(".shell-menu, button")) return; if (sea?.tap(e)) { services.flash = performance.now(); services.ring = 0; if (services.lit && !services.beat && e.pointerType === "mouse") services.beat = services.flash; } }, up = (e: PointerEvent) => { if (e.pointerType !== "mouse") sea?.away(); }, away = () => sea?.away(), size = () => { if (was) sea?.size(); };
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerdown", down, { passive: true });
     window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);

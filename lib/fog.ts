@@ -50,10 +50,11 @@ export function throughFog(move: () => void, ready: () => boolean): Promise<void
     const t0 = performance.now(); let moved = 0, clear = 0;
     const tick = (now: number) => {
       const k = Math.min(1, (now - t0) / IN), e = 1 - (1 - k) * (1 - k);
-      if (k === 1 && !moved) { moved = now; move(); }
+      if (k === 1 && !moved) { moved = now; try { move(); } catch (e) { console.warn(e); } }
       if (moved && !clear && now - moved > HOLD && (ready() || now - moved > MOST)) clear = now;
       const o = clear ? Math.min(1, (now - clear) / OUT) : 0;
-      draw(e, o * o * (3 - 2 * o), (now - t0) / 1000);
+      try { draw(e, o * o * (3 - 2 * o), (now - t0) / 1000); } catch {}
+      if (o > 0.35) { c.style.pointerEvents = "none"; c.classList.add("leaving"); } // thin enough to reach through
       if (o < 1) return requestAnimationFrame(tick);
       gl?.getExtension("WEBGL_lose_context")?.loseContext();
       c.remove(); busy = null; done();

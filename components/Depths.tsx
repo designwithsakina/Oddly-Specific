@@ -113,7 +113,7 @@ export default function Depths() {
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const s = scroll.raw / innerHeight - 5.2, still = !document.querySelector(".page-fog");
+      const s = scroll.raw / innerHeight - 5.2, still = !document.querySelector(".page-fog:not(.leaving)");
       if (s < DEEP - 0.5) going = false;
       if (s > 17 && !opening.active) loadCards();
       if (s > 17.9 && s < 19.4 && !tunnel.active && !opening.active) loadShark(); // ready while you are still reading

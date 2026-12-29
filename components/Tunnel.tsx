@@ -92,7 +92,7 @@ export default function Tunnel() {
       const soft = Math.max(api?.st.soft || 0, below && tunnel.active ? 1 - smoothstep(0, 1, fade) : 0);
       if (soft > 0.004) { water.style.filter = `blur(${(soft * far).toFixed(1)}px) brightness(${(1 - soft * 0.34).toFixed(2)})`; const in_ = below ? 0 : api?.st.mode === "follow" ? Math.max(0, (api.st.t / 4.2 - 0.62) / 0.38) ** 2 * 0.62 : out ? 0.62 + (1 - out) * 1.5 : 0; water.style.transform = `scale(${(1 + soft * 0.09 + in_).toFixed(3)})`; blurred = true; }
       else if (blurred) { water.style.filter = water.style.transform = ""; blurred = false; }
-      if (api) { api.see(show > 0.004); api.listen(tunnel.active && show > 0.6 && !document.querySelector(".page-fog")); }
+      if (api) { api.see(show > 0.004); api.listen(tunnel.active && show > 0.6 && !document.querySelector(".page-fog:not(.leaving)")); }
     };
     raf = requestAnimationFrame(tick);
     return () => {

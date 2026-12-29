@@ -94,6 +94,14 @@ export const services = {
   ring: -1,
   /** when she was last touched: her light runs out over all six cards. */
   flash: -1e9,
+  /** the scroll waits for her: she has arrived and found her first cards. */
+  lit: false,
+  /** when the first scroll there was spent, on her light reaching all six cards. The next one moves on. 0 until then. */
+  beat: 0,
+  /** you have been through this once, so it never holds you again. */
+  seen: false,
+  /** sends her light out. Set while she is here. */
+  burst: null as (() => void) | null,
   /** how much of the cards shows, 0..1, and whether the phone's band of glass is showing them. */
   cards: 0,
   deck: false,
