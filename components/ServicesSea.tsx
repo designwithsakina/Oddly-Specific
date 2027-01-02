@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { scroll, services, tunnel } from "@/lib/state";
+import { designer, scroll, services, tunnel } from "@/lib/state";
 
 /** The live jellyfish and school in front of the empty Services water. Sits inside the background, so the blur and the exit zoom reach it too. */
 export default function ServicesSea() {
@@ -49,6 +49,7 @@ export default function ServicesSea() {
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const ms = now - last;
+      if (designer.active && designer.show > 0.25) { last = now; if (designer.show >= 1 && sea) drop(); return; } // the reef is coming over it: her last picture stays until it is covered
       const s = scroll.raw / window.innerHeight - 5.2, here = !tunnel.active && s > 16 && s < 21.96; // by the time you are at the cards the sharks cover her
       // big screens get her ready while you are in the tunnel. phones wait until you are on your way
       if (here || (!lite && tunnel.active && tunnel.show > 0.99)) build();

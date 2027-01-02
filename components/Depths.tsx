@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cards, designer, opening, scroll, tunnel, start, STARTS, STEPS, CARDS_STEP, DESIGNER_STEP } from "@/lib/state";
 
-const DEEP = STEPS[CARDS_STEP] - 0.02;
+const DEEP = STEPS[CARDS_STEP] - 0.3; // the page is almost standing still by then: the cards start coming in, so there is no empty water to wait in
 const say = (type: string, detail?: unknown) => window.dispatchEvent(new CustomEvent(type, { detail }));
 
 /**
@@ -139,7 +139,7 @@ export default function Depths() {
       const put = (el: HTMLElement, v: number, live: boolean) => { const e = v * v * (3 - 2 * v); el.style.opacity = v >= 1 ? "1" : e.toFixed(3); el.style.visibility = v > 0.002 ? "visible" : "hidden"; el.style.pointerEvents = live ? "auto" : "none"; };
       put(A.firstElementChild as HTMLElement, designer.show >= 1 ? 0 : cards.show, cards.active);
       put(B, designer.show, designer.active);
-      if (a) { a.see(cards.show > 0.01 && designer.show < 1); a.listen(cards.active && cards.show > 0.9 && designer.show < 0.4 && still); }
+      if (a) { a.see(cards.show > 0.01 && designer.show < 0.25); a.listen(cards.active && cards.show > 0.9 && designer.show < 0.4 && still); }
       if (b) { b.see(designer.show > 0.002 || up); b.listen(designer.active && designer.show > 0.55 && still); }
       if (lite && b && !designer.active && !homing && designer.show === 0) { if ((away += dt) > 3) { away = 0; dropReef(); } } else away = 0;
     };

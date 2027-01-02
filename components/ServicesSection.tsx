@@ -2,7 +2,7 @@
 
 import { load, whenNear } from "@/lib/films";
 import { useEffect, useRef, useState } from "react";
-import { opening, scroll, pointer, damp, services, smoothstep, tunnel } from "@/lib/state";
+import { designer, opening, scroll, pointer, damp, services, smoothstep, tunnel } from "@/lib/state";
 import ServicesSea from "./ServicesSea";
 import ServicesCarousel from "./ServicesCarousel";
 
@@ -235,6 +235,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
     let lastTime = performance.now();
 
     const tick = () => {
+      if (!wasHere.current && bgRef.current?.style.display === "none" && (opening.active || (designer.active && designer.show >= 1))) { raf = requestAnimationFrame(tick); return; } // out of sight, nothing to work out
       const p3 = scroll.section3;
       const rawScroll = scroll.raw;
       const vh = typeof window !== "undefined" ? window.innerHeight : 900;
@@ -450,9 +451,10 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
       if (!showing && shown.current) { shown.current = 0; lit.current.forEach((c) => { c.here = c.bright = false; c.pop = c.k = c.own = c.wave = 0; c.card.style.setProperty("--pop", "0"); c.card.style.opacity = "0"; c.card.style.setProperty("--cards-opacity", "0"); }); }
       if (showing && cardsOpacity > 0.98 && !shown.current) { shown.current = now; measured.current = 0; } // the words have gone and it is dark: now she sets off
       const since_ = shown.current ? now - shown.current : 0;
-      services.lit = showing && since_ > 1800 && (services.deck || since_ > 5200 || lit.current.filter((c) => c.here).length > 1);
+      services.lit = showing && since_ > 900; // just long enough that the scroll that brought you here cannot carry you on
+      if (showing && since_ > 2600 && !services.beat) { services.beat = now; services.burst?.(); } // and once, her light runs out over all six
       if (!showing) services.beat = 0;
-      if (cued.current !== services.lit) setCue((cued.current = services.lit));
+      const told = showing && since_ > 5600; if (cued.current !== told) setCue((cued.current = told));
       if (cards && showing && shown.current && !services.deck) {
         const h = window.innerHeight, w = window.innerWidth, L = lit.current;
         if (now - measured.current > 1000) {

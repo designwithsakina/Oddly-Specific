@@ -162,7 +162,7 @@
 #cards-room .in > *, #cards-room .in.go > * { transition-duration: .35s, .5s; }
 #cards-room .in.go > :nth-child(3) { transition-delay: .08s; } #cards-room .in.go > :nth-child(4) { transition-delay: .14s; }
 #cards-room #view { animation: none; opacity: 0; }
-#cards-room.come #view { opacity: 1; animation: cards-room-enter 2s cubic-bezier(.65, 0, .35, 1) both; }
+#cards-room.come #view { opacity: 1; animation: cards-room-enter-light 1.5s cubic-bezier(.35, 0, .2, 1) both; } /* no blur: smearing twelve cards and a mask over the whole screen, every frame, is what held this moment up */
 #cards-room.back #view { opacity: 1; animation: cards-room-back 1.3s cubic-bezier(.16, 1, .3, 1) both; }
 #cards-room.gone #view { opacity: 0; animation: cards-room-gone 1.1s cubic-bezier(.45, 0, .55, 1) both; }
 #cards-room.gone .col { translate: 0 -20vh; transition: translate 1.1s cubic-bezier(.45, 0, .55, 1); }
@@ -177,7 +177,7 @@
 /* ---- phones: the cards come in without a blur over the whole screen, and fade at the edges one by one (lib/cards/main.js) instead of under a mask ---- */
 @keyframes cards-room-enter-light { from { opacity: 0; transform: scale(.9); } }
 @media (pointer: coarse) {
-  #cards-room.come #view { animation: cards-room-enter-light 1.5s cubic-bezier(.65, 0, .35, 1) backwards; }
+  #cards-room.come #view { animation: cards-room-enter-light 1.2s cubic-bezier(.35, 0, .2, 1) backwards; }
   #cards-room.back #view { animation-fill-mode: backwards; }
   #cards-room #deck { -webkit-mask-image: none; mask-image: none; }
   #cards-room .float { will-change: opacity; animation: none; }

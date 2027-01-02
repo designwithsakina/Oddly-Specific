@@ -58,7 +58,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
       const soft = at >= 22, toCards = targetStep === CARDS_STEP, up = from === CARDS_STEP;
       if (toCards) window.dispatchEvent(new Event("shark-pass"));
       const plunge = targetStep <= 1 && from <= 1; // waterfall to open water and the paragraph, in one breath
-      const duration = plunge ? 4.8 : targetStep <= TUNNEL_STEP ? 1.9 : toCards ? 3.4 : up ? 1.8 : 1.0;
+      const duration = plunge ? 4.8 : targetStep <= TUNNEL_STEP ? 1.9 : toCards ? 2.6 : up ? 1.8 : 1.0;
       const easing = plunge || soft || up || targetStep <= TUNNEL_STEP
         ? (t: number) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
         : (t: number) => t * (2 - t);
@@ -94,15 +94,13 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
     window.addEventListener("steps-jump", jump);
     window.addEventListener("steps-go", step);
 
-    // At the Services cards the scroll waits. First for the jellyfish to arrive, then one scroll sends her light out over all six cards, and the next one moves on.
-    // Only the first time. A new push of the wheel is told apart from the tail of the last one
+    // At the Services cards the scroll that brought you there cannot carry you straight past them. After that every scroll moves on.
+    // A new push of the wheel is told apart from the tail of the last one
     let lastTurn = 0, peak = 0;
     const fresh = (e: WheelEvent) => { const n = performance.now(), size = Math.abs(e.deltaY), was = n - lastTurn > 180 || size > peak * 1.6 + 8; lastTurn = n; peak = was ? size : Math.max(size, peak * 0.96); return was; };
-    const held = (isNew: boolean, n: number) => {
+    const held = (isNew: boolean) => {
       if (activeStepRef.current !== CARDS_STEP - 1 || services.seen) return false;
       if (!services.lit || !isNew) return true;
-      if (!services.beat) { services.beat = n; services.burst?.(); return true; }
-      if (n - services.beat < 1300) return true;
       services.seen = true;
       return false;
     };
@@ -129,7 +127,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
         if (currentScroll >= section3Start - 80) {
           e.preventDefault();
           e.stopPropagation();
-          if (held(isNew, e.timeStamp)) return;
+          if (held(isNew)) return;
           triggerStepTransition(activeStepRef.current + 1);
         }
       } 
@@ -178,7 +176,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
             e.stopPropagation();
             const isNew = !spent; // one swipe counts once
             spent = true;
-            if (held(isNew, e.timeStamp)) return;
+            if (held(isNew)) return;
             triggerStepTransition(activeStepRef.current + 1);
           }
         } 
@@ -217,7 +215,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
         if (currentScroll >= section3Start - 80) {
           e.preventDefault();
           e.stopPropagation();
-          if (held(!e.repeat, e.timeStamp)) return;
+          if (held(!e.repeat)) return;
           triggerStepTransition(activeStepRef.current + 1);
         }
       } else if (isUpKey && activeStepRef.current > 0) {

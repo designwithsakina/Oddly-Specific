@@ -105,9 +105,9 @@ export const services = {
   ring: -1,
   /** when she was last touched: her light runs out over all six cards. */
   flash: -1e9,
-  /** the scroll waits for her: she has arrived and found her first cards. */
+  /** the cards have been there for a moment, so the next scroll may move on. */
   lit: false,
-  /** when the first scroll there was spent, on her light reaching all six cards. The next one moves on. 0 until then. */
+  /** when her light ran out over all six cards by itself. 0 until then. */
   beat: 0,
   /** you have been through this once, so it never holds you again. */
   seen: false,

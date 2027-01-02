@@ -1,7 +1,7 @@
 "use client";
 
 import { load } from "@/lib/films";
-import { filmAt } from "@/lib/media";
+import { filmAt, stillAt } from "@/lib/media";
 import { useEffect, useRef } from "react";
 import { scroll, pointer, damp, smoothstep, designer, cards } from "@/lib/state";
 
@@ -24,7 +24,7 @@ export default function TestimonialsSection() {
       if (!bg || !v) return;
       bg.style.opacity = String(opacity);
       bg.style.display = opacity > 0.005 ? "block" : "none";
-      if (!asked && ((s > 23.5 && s < 29.5) || cards.active)) { asked = true; load("sharks", [v]); } // fetched while you look at the services
+      if (!asked && ((s > 22.6 && s < 29.5) || cards.active)) { asked = true; bg.style.background = `#020817 url(${stillAt("sharks")}) center/cover`; /* its still is there from the first moment, whatever the film is doing */ load("sharks", [v]); } // fetched while you look at the services
       const play = opacity > 0.005 && !calm;
       if (play && v.paused && v.src) v.play().catch(() => {});
       else if (!play && !v.paused) v.pause();
