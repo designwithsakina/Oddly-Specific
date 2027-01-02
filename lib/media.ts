@@ -12,6 +12,7 @@ export const FILMS = {
   underwater: { wide: ["/m/underwater-l.mp4", "/m/underwater-l.webp"], phone: ["/m/underwater.mp4", "/m/underwater.webp"] },
   tunnel: { wide: ["/tunnel/tex/water.mp4", "/tunnel/tex/water.jpg"] },
   services: { wide: ["/services/water.mp4", "/services/water.webp"], phone: ["/m/services-water.mp4", "/m/services-water.webp"] },
+  light: { wide: ["/reef/light.mp4", "/reef/light.webp"], phone: ["/m/light.mp4", "/reef/light.webp"] }, // the top of the underwater film, as a loop without a seam
   sharks: { wide: ["/cards/sharks.mp4", "/reef/sharks.jpg"], phone: ["/m/sharks.mp4", "/reef/sharks.jpg"], tall: ["/m/sharks-tall.mp4", "/m/sharks-tall.webp"] },
 } as const;
 export type Film = keyof typeof FILMS;

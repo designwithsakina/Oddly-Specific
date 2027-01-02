@@ -1,5 +1,8 @@
-// The fog that covers a page change from the menu: the site's own cloud colours, rolling in from both sides,
-// staying until the next place is ready, then opening from the middle. It only exists while it is needed.
+// What covers a page change from the menu. First choice: the porthole (lib/porthole.js), one of the tunnel's own doors closing on this page and opening on the next.
+// It is prepared while the menu is open. If somebody is quicker than that, or the graphics card says no, the fog covers the change instead:
+// the site's own cloud colours, rolling in from both sides, staying until the next place is ready, then opening from the middle.
+// Either one only exists while it is needed.
+import { quiet } from "@/lib/state";
 const FRAG = `precision highp float; uniform vec2 r; uniform float t,k,o,sd;
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
@@ -17,16 +20,38 @@ void main(){ vec2 s=gl_FragCoord.xy/r; float A=r.x/r.y; vec2 p=(s-.5)*vec2(A,1.)
 
 let busy: Promise<void> | null = null;
 
+type Door = { canvas: HTMLCanvasElement; ready: boolean; draw(k: number, o: number, t: number): void; size(): void; end(): void; IN: number; HOLD: number; OUT: number };
+let door: Door | null = null, making = false;
+/** the menu is open: get the porthole ready, once the menu has finished moving */
+export async function prepareDoor() {
+  if (door || making || busy || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  making = true;
+  try {
+    await new Promise((r) => setTimeout(r, 450)); await quiet(100);
+    // @ts-ignore plain JS
+    const { porthole, TIME } = await import("@/lib/porthole.js");
+    const canvas = document.createElement("canvas"), made = porthole(canvas, { lite: matchMedia("(pointer: coarse)").matches });
+    door = { canvas, ready: false, draw: made.draw, size: made.size, end: made.end, ...TIME };
+    canvas.addEventListener("webglcontextlost", () => { if (door?.canvas === canvas && !busy) door = null; });
+    const mine = door; await made.warm(); mine.ready = true;
+  } catch (e) { console.warn(e); door?.end(); door = null; }
+  making = false;
+}
+/** the menu closed and nobody went anywhere: no device should keep it for nothing */
+export function dropDoor() { if (busy || !door) return; const d = door; door = null; d.end(); }
+
+
 /** Cover the screen, run `move`, wait for `ready`, then clear. */
 export function throughFog(move: () => void, ready: () => boolean): Promise<void> {
   if (busy) return busy;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, lite = matchMedia("(pointer: coarse)").matches;
-  const c = document.createElement("canvas");
+  const hatch = door?.ready ? door : null; if (hatch) { door = null; hatch.size(); hatch.draw(0.001, 0, 0); } else if (door) { door.end(); door = null; }
+  const c = hatch ? hatch.canvas : document.createElement("canvas");
   c.className = "page-fog";
   document.body.append(c);
-  const gl = calm ? null : c.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
+  const gl = calm || hatch ? null : c.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
   let draw = (k: number, o: number, _t: number) => { c.style.background = "#1b2a63"; c.style.opacity = String(k * (1 - o)); };
-  if (gl) {
+  if (hatch) draw = hatch.draw; else if (gl) {
     const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const p = gl.createProgram()!;
     gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }"));
@@ -45,18 +70,20 @@ export function throughFog(move: () => void, ready: () => boolean): Promise<void
       draw = (k, o, t) => { gl.uniform1f(uk, k); gl.uniform1f(uo, o); gl.uniform1f(ut, t); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     }
   }
-  const IN = calm ? 250 : 1050, HOLD = 450, OUT = calm ? 300 : 1300, MOST = 9000;
+  const IN = calm ? 250 : hatch ? hatch.IN : 1050, HOLD = hatch ? hatch.HOLD : 450, OUT = calm ? 300 : hatch ? hatch.OUT : 1300, MOST = 9000;
   busy = new Promise((done) => {
-    const t0 = performance.now(); let moved = 0, clear = 0;
+    let t0 = performance.now(), last = t0, moved = 0, clear = 0;
     const tick = (now: number) => {
-      const k = Math.min(1, (now - t0) / IN), e = 1 - (1 - k) * (1 - k);
+      // the next page is being put up behind it. if that holds a picture back, the movement waits with it instead of jumping
+      const late = now - last - 50; last = now; if (late > 0 && hatch) { t0 += late; if (clear) clear += late; }
+      const k = Math.min(1, (now - t0) / IN), e = hatch ? k : 1 - (1 - k) * (1 - k);
       if (k === 1 && !moved) { moved = now; try { move(); } catch (e) { console.warn(e); } }
       if (moved && !clear && now - moved > HOLD && (ready() || now - moved > MOST)) clear = now;
       const o = clear ? Math.min(1, (now - clear) / OUT) : 0;
-      try { draw(e, o * o * (3 - 2 * o), (now - t0) / 1000); } catch {}
-      if (o > 0.35) { c.style.pointerEvents = "none"; c.classList.add("leaving"); } // thin enough to reach through
+      try { draw(e, hatch ? o : o * o * (3 - 2 * o), (now - t0) / 1000); } catch {}
+      if (o > (hatch ? 0.5 : 0.35)) { c.style.pointerEvents = "none"; c.classList.add("leaving"); } // thin enough to reach through
       if (o < 1) return requestAnimationFrame(tick);
-      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      gl?.getExtension("WEBGL_lose_context")?.loseContext(); hatch?.end();
       c.remove(); busy = null; done();
     };
     requestAnimationFrame(tick);
