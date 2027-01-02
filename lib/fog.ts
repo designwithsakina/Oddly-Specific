@@ -72,9 +72,10 @@ export function throughFog(move: () => void, ready: () => boolean): Promise<void
   }
   const IN = calm ? 250 : hatch ? hatch.IN : 1050, HOLD = hatch ? hatch.HOLD : 450, OUT = calm ? 300 : hatch ? hatch.OUT : 1300, MOST = 9000;
   busy = new Promise((done) => {
-    let t0 = performance.now(), last = t0, moved = 0, clear = 0;
+    const born = performance.now(); let t0 = born, last = born, moved = 0, clear = 0;
     const tick = (now: number) => {
       // the next page is being put up behind it. if that holds a picture back, the movement waits with it instead of jumping
+      if (hatch && !moved && now - born < 1400 && ((window as any).__shell?.s.k || 0) > 0.04) { t0 = last = now; return requestAnimationFrame(tick); } // the menu is still folding itself away in front of it
       const late = now - last - 50; last = now; if (late > 0 && hatch) { t0 += late; if (clear) clear += late; }
       const k = Math.min(1, (now - t0) / IN), e = hatch ? k : 1 - (1 - k) * (1 - k);
       if (k === 1 && !moved) { moved = now; try { move(); } catch (e) { console.warn(e); } }
