@@ -694,7 +694,7 @@ export default function ServicesSection({ isServicesRoute = false }: ServicesSec
           {/* Eyebrow */}
           <div className="flex items-center gap-3 mb-4">
             <span className="h-[1px] w-5 bg-white/35" />
-            <span className="font-sans text-[0.65rem] font-bold uppercase tracking-[0.25em] text-[#71b4ff]/90">
+            <span className="whitespace-nowrap font-sans text-[0.65rem] font-bold uppercase tracking-[0.25em] text-[#71b4ff]/90">
               What tends to happen here
             </span>
             <span className="h-[1px] w-5 bg-white/35" />

@@ -188,3 +188,12 @@
 @keyframes card-drift { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-12px) rotate(1deg); } }
 
 :where(#designer-room) #site { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; } :where(#designer-room) #again { margin-top: 26px; } #designer-room [hidden] { display: none; }
+
+/* the smallest phones: everything on one screen, clear of the shell and the sound button */
+@media (max-width: 700px) and (max-height: 640px) {
+  #designer-room #contact { padding: 5vh 6vw 74px; place-content: center stretch; grid-template-columns: minmax(0, 1fr); } #designer-room #contact #form { min-width: 0; width: 100%; }
+  #designer-room #contact h2 { font-size: 1.3rem; padding: 0 46px; }
+  #designer-room #contact #say { margin-top: 1.2vh; font-size: 1rem; line-height: 1.75; }
+  #designer-room #contact #form .row { gap: 8px; margin-top: 1.6vh; }
+  #designer-room #contact .links { margin-top: 2px; gap: 0 18px; }
+}

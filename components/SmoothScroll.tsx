@@ -103,6 +103,20 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     };
     raf = requestAnimationFrame(loop);
 
+    // Every place is counted in screens, so when the screen changes (a phone turned on its side, a window pulled wider, an address bar
+    // folding away) the page moves along with it, and you stay exactly where you were.
+    let tall = window.innerHeight;
+    const keep = () => {
+      const h = window.innerHeight;
+      if (h === tall || h < 50) return;
+      const at = lenis.targetScroll / tall;
+      tall = h;
+      lenis.resize();
+      lenis.scrollTo(at * h, { immediate: true, force: true });
+      scroll.raw = at * h;
+    };
+    window.addEventListener("resize", keep, { capture: true });
+
     const onMove = (e: PointerEvent) => {
       pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.ty = -((e.clientY / window.innerHeight) * 2 - 1);
@@ -112,6 +126,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("resize", keep, { capture: true });
       window.removeEventListener("opening-active", onScroll);
       lenis.destroy();
     };
