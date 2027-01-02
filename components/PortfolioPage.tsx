@@ -16,7 +16,7 @@ import SplashScreen from "@/components/SplashScreen";
 import MantaRayCursor from "@/components/MantaRayCursor";
 import SparkleCursor from "@/components/SparkleCursor";
 import TestimonialsSection from "@/components/TestimonialsSection";
-import { startsAt } from "@/lib/state";
+import { opening, quiet, startsAt } from "@/lib/state";
 
 // WebGL can't server-render — load the stage on the client only.
 const HeroExperience = dynamic(() => import("@/components/HeroExperience"), {
@@ -32,6 +32,7 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
   const [showSplash, setShowSplash] = useState(!isAboutRoute && !isWorkRoute && !isServicesRoute && !isTestimonialsRoute && !isDeepRoute);
   const [hasMouse, setHasMouse] = useState(false); // the custom cursors are for a mouse only, never on phones
   const [webglSupported, setWebglSupported] = useState(true);
+  const [later, setLater] = useState(false); // everything that is not the first scene waits until the first scene is up
   const [video1, setVideo1] = useState<HTMLVideoElement | null>(null);
   const [video2, setVideo2] = useState<HTMLVideoElement | null>(null);
 
@@ -68,6 +69,8 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
       }
     };
     setWebglSupported(hasWebGL());
+    let gone_ = false; const rest = () => quiet(700).then(() => { if (!gone_) setLater(true); });
+    if (at !== "home" || opening.shown) setLater(true); else window.addEventListener("opening-shown", rest, { once: true });
     setHasMouse(window.matchMedia("(hover:hover) and (pointer:fine)").matches);
 
     // Smoothly fade out the body on page refresh/unload to prevent laggy visual layout splits
@@ -90,6 +93,7 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
     window.addEventListener("section-changed", handleSectionChange);
 
     return () => {
+      gone_ = true; window.removeEventListener("opening-shown", rest);
       window.removeEventListener("beforeunload", handleBeforeUnload);
       document.removeEventListener("webglcontextlost", gone, true);
       window.removeEventListener("section-changed", handleSectionChange);
@@ -103,9 +107,9 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
       
       <SmoothScroll>
         {/* fixed WebGL stage + typographic overlay */}
-        {webglSupported && above && <HeroExperience video1={video1} video2={video2} />}
-        {webglSupported && hasMouse && above && <SmokeyCursor />}
-        {webglSupported && hasMouse && <ServicesExperience />}
+        {webglSupported && later && above && <HeroExperience video1={video1} video2={video2} />}
+        {webglSupported && later && hasMouse && above && <SmokeyCursor />}
+        {webglSupported && later && hasMouse && <ServicesExperience />}
         <HeroOverlay isAboutRoute={isAboutRoute || isWorkRoute || isServicesRoute || isTestimonialsRoute || isDeepRoute} />
         {openingStart !== undefined && <Opening start={openingStart} />}
         {webglSupported && <Tunnel />}
@@ -113,8 +117,8 @@ export function PortfolioPage({ isAboutRoute = false, isWorkRoute = false, isSer
         <ServicesSection isServicesRoute={isServicesRoute} />
         <TestimonialsSection />
         {webglSupported && <Depths />}
-        {hasMouse && <MantaRayCursor isWorkRoute={isWorkRoute} />}
-        {hasMouse && <SparkleCursor isServicesRoute={isServicesRoute} />}
+        {hasMouse && later && <MantaRayCursor isWorkRoute={isWorkRoute} />}
+        {hasMouse && later && <SparkleCursor isServicesRoute={isServicesRoute} />}
         {!showSplash && <SoundToggle />}
         <ShellMenu />
 

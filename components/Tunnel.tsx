@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { opening, scroll, services, smoothstep, tunnel, TUNNEL_STEP, STEPS } from "@/lib/state";
+import { opening, quiet, scroll, services, smoothstep, travelling, tunnel, TUNNEL_STEP, STEPS } from "@/lib/state";
 
 const START = 5.2 + STEPS[TUNNEL_STEP];
 
@@ -16,11 +16,15 @@ export default function Tunnel() {
 
   useEffect(() => {
     const wake = () => setNear((n) => (n > 0 ? n : 1 - n)), sleep = () => setNear((n) => (n > 0 ? -n : n));
+    // it is a whole world to build, so that waits until you are standing still: reading at the waterfall, or arrived in the open water. never while the drop leaps or you dive
+    const first = window.matchMedia("(pointer:coarse)").matches ? 7 : 6; let calm = 0;
     const look = setInterval(() => {
+      calm = travelling() ? 0 : calm + 1;
       // it is let go once you are down with the cards
       if (!opening.active && !tunnel.active && scroll.raw / window.innerHeight > 26) return sleep();
-      if ((opening.active && opening.stop >= 7) || (!opening.active && scroll.raw / window.innerHeight < 24)) wake();
-    }, 700);
+      if (calm < 3) return;
+      if ((opening.active && opening.stop >= first) || (!opening.active && scroll.raw / window.innerHeight < 24)) wake();
+    }, 300);
     window.addEventListener("tunnel-wake", wake);
     return () => { clearInterval(look); window.removeEventListener("tunnel-wake", wake); };
   }, []);
@@ -61,6 +65,7 @@ export default function Tunnel() {
     (async () => {
       // @ts-ignore plain JS
       const { tunnel: build } = await import("@/lib/tunnel/main.js");
+      await quiet(200);
       if (dead) return;
       const made = build(el, {
         onUp: () => { leave(); steps("steps-go", 1); },

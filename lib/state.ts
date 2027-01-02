@@ -58,7 +58,18 @@ export const opening = {
   about: 0,
   /** 0..1, how far the work section has covered it. */
   gone: 0,
+  /** it is on its way from one stop to the next. */
+  moving: false,
 };
+/** the end of the dive, 0..1 of it: the view comes up level as you slow down. the film and the first moment under water (lib/opening/dive.js) share it */
+export const settle = (d: number) => 1 - Math.pow(1 - clamp01((d - 0.36) / 0.64), 3);
+/** Heavy work (the next world, a film, a shader) waits for a moment when nothing on screen is travelling, so it is never felt as a stumble. */
+export const travelling = () => opening.active ? opening.moving : opening.gone > 0.001 && opening.gone < 0.999;
+export const quiet = (ms = 500) => new Promise<void>((go) => {
+  let since = 0;
+  const look = () => { const n = performance.now(); if (travelling()) since = 0; else since ||= n; if (since && n - since >= ms) go(); else setTimeout(look, 80); };
+  look();
+});
 
 /** The aquarium tunnel plays in place too, while the page waits at 10.2vh. See components/Tunnel.tsx. */
 export const tunnel = {

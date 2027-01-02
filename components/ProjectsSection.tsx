@@ -2,7 +2,7 @@
 
 import { load, whenNear } from "@/lib/films";
 import { useEffect, useRef } from "react";
-import { opening, tunnel, services, inPlace, scroll, pointer, smoothstep, clamp01, STEPS, TUNNEL_STEP, CARDS_STEP } from "@/lib/state";
+import { opening, tunnel, services, inPlace, scroll, pointer, settle, smoothstep, travelling, clamp01, STEPS, TUNNEL_STEP, CARDS_STEP } from "@/lib/state";
 
 /** Which step of the page a scroll position belongs to. */
 const stepAt = (raw: number, vh: number) => {
@@ -24,7 +24,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
   const vRef1 = useRef<HTMLVideoElement>(null);
   const vRef2 = useRef<HTMLVideoElement>(null);
   // fetched once for both layers, while you are at the waterfall: the next thing you do is dive into it. Also when a visit starts, or lands, around here
-  useEffect(() => whenNear(() => (opening.active ? opening.stop >= 6 : scroll.raw / window.innerHeight < 22), () => load("underwater", [vRef1.current, vRef2.current])), []);
+  useEffect(() => whenNear(() => !travelling() && (opening.active ? opening.stop >= 6 : scroll.raw / window.innerHeight < 22), () => load("underwater", [vRef1.current, vRef2.current])), []);
   const activeRef = useRef(1);
   const plungeTriggered = useRef(false);
   const activeStepRef = useRef(0);
@@ -330,7 +330,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
       if (v1 && v2) {
         // The dive (lib/opening/dive.js) breaks the surface at about 0.4 of the first 3 screens. From there the view levels out:
         // it starts close and looking down, and lifts its head as it slows.
-        const level = 1 - Math.pow(1 - clamp01((progress / (3.0 / 17.0) - 0.36) / 0.64), 3);
+        const level = settle(progress / (3.0 / 17.0));
         const yDive = -(1.0 - level) * 0.2 * vh;
 
         // Calculate scroll zoom: starts after unblur (progress > 3.0 / 17.0), up to 1.25 at progress = 15.9/17.0
@@ -358,19 +358,7 @@ export default function ProjectsSection({ isWorkRoute = false, setVideo1, setVid
         const transformStr = `translate3d(${xShift}px, ${yShift + yDive}px, 0) rotateX(${xRot}deg) rotateY(${yRot}deg) scale(${scrollZoom})`;
         v1.style.transform = transformStr;
         v2.style.transform = transformStr;
-
-        // Snappy 1-scroll unblur: stays blurred at 12px during plunge, unblurs to 0px from progress 2/17 to 3/17
-        let vBlur = 12.0;
-        if (progress >= 2.0 / 17.0) {
-          const tBlur = Math.min(Math.max((progress - 2.0 / 17.0) / (1.0 / 17.0), 0.0), 1.0);
-          vBlur = (1.0 - tBlur) * 12.0;
-        }
-
-        const filterVal = vBlur > 0.05 ? `blur(${vBlur}px)` : "";
-        v1.style.filter = filterVal;
-        v2.style.filter = filterVal;
-        v1.style.webkitFilter = filterVal;
-        v2.style.webkitFilter = filterVal;
+        // no blur on the films themselves: softening two full-screen films every frame is what phones stumble over. lib/opening/dive.js does it with one small picture
       }
 
       // 5. Editorial Intro Overlay fade-in/out

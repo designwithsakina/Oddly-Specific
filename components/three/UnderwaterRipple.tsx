@@ -27,7 +27,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useFBO } from "@react-three/drei";
 import * as THREE from "three";
-import { scroll, pointer, clamp01, perFrame } from "@/lib/state";
+import { scroll, pointer, clamp01, perFrame, quiet } from "@/lib/state";
 
 const INTENSITY = 3;
 const FINENESS = 6;
@@ -98,7 +98,7 @@ type Props = {
 };
 
 export default function UnderwaterRipple({ video1, video2, activeThreshold = 0.001 }: Props) {
-  const { gl, camera, size } = useThree();
+  const { gl, camera, size, scene } = useThree();
   const meshRef = useRef<THREE.Mesh>(null!);
 
   const isMobile = useMemo(
@@ -242,6 +242,15 @@ export default function UnderwaterRipple({ video1, video2, activeThreshold = 0.0
       displayMat.dispose();
     };
   }, [displayMat]);
+
+  // prepared ahead of time, so waking up in the middle of a scroll costs nothing
+  useEffect(() => {
+    let off = false;
+    quiet(600).then(async () => {
+      for (const [s, c] of [[scene, camera], [propScene, simCamera], [dropScene, simCamera]] as [THREE.Scene, THREE.Camera][]) { if (off) return; await gl.compileAsync(s, c).catch(() => {}); await quiet(120); }
+    });
+    return () => { off = true; };
+  }, [gl, scene, camera, propScene, dropScene, simCamera]);
 
   const owedRef = useRef({ time: 0, tick: 0 });
   const pointerRef = useRef({ sx: -1, sy: -1, x: -1, y: -1, lastX: 0, lastY: 0, hasLast: false, moved: false });

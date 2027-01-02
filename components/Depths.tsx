@@ -168,7 +168,7 @@ const GLOW = '<span class="hero-glow-text hero-glow-text-waterfall">';
 const CARDS_ROOM = { __html: `<section id="cards-room" class="depth-room" aria-label="Testimonials">
 <div id="view"><header><p class="eyebrow">TESTIMONIALS</p><h2 class="big">${GLOW}What The Cards Reveal</span></h2><p>Should the stars align, this could be your story too.</p><p>Proof we didn't make this up.</p></header><div id="deck"></div></div>
 <div id="stage" class="view-all" role="dialog" aria-modal="true" aria-label="Testimonial">
-<div id="big"><div class="face back"><img alt=""><b>${GLOW}</span></b></div><div class="face front"><img src="/cards/front.webp" alt=""><div class="txt in"><h2>${GLOW}</span></h2><div class="stars" role="img" aria-label="Five out of five">✦✦✦✦✦</div><div class="q" tabindex="-1" data-lenis-prevent><p></p></div><i class="bar" aria-hidden="true"><b></b></i><div class="who"></div></div></div></div>
+<div id="big"><div class="face back"><img alt=""><b>${GLOW}</span></b></div><div class="face front"><img src="/cards/front.webp" alt="" fetchpriority="low" decoding="async"><div class="txt in"><h2>${GLOW}</span></h2><div class="stars" role="img" aria-label="Five out of five">✦✦✦✦✦</div><div class="q" tabindex="-1" data-lenis-prevent><p></p></div><i class="bar" aria-hidden="true"><b></b></i><div class="who"></div></div></div></div>
 <p id="stood"></p>${ctl("prev", "Previous card", "M15 5l-7 7 7 7")}${ctl("next", "Next card", "M9 5l7 7-7 7")}${ctl("x", "Close", "M6 6l12 12M18 6L6 18")}</div>
 <canvas id="wake" aria-hidden="true"></canvas><canvas id="turtle" aria-hidden="true"></canvas></section>` };
 

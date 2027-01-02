@@ -8,14 +8,14 @@ const small = () => window.matchMedia(PHONE).matches, upright = () => window.mat
 
 /** Every film on the site, and the still that stands in for it until it plays. */
 export const FILMS = {
-  pool: { wide: ["/opening/pool-l.mp4", "/opening/pool-l.webp"], tall: ["/opening/pool-p.mp4", "/opening/pool-l.webp"] },
+  pool: { wide: ["/opening/pool-l.mp4", "/opening/pool-l.webp"], mid: ["/opening/pool-w.mp4", "/opening/pool-l.webp"], tall: ["/opening/pool-p.mp4", "/opening/pool-l.webp"] },
   underwater: { wide: ["/m/underwater-l.mp4", "/m/underwater-l.webp"], phone: ["/m/underwater.mp4", "/m/underwater.webp"] },
   tunnel: { wide: ["/tunnel/tex/water.mp4", "/tunnel/tex/water.jpg"] },
   services: { wide: ["/services/water.mp4", "/services/water.webp"], phone: ["/m/services-water.mp4", "/m/services-water.webp"] },
   sharks: { wide: ["/cards/sharks.mp4", "/reef/sharks.jpg"], phone: ["/m/sharks.mp4", "/reef/sharks.jpg"], tall: ["/m/sharks-tall.mp4", "/m/sharks-tall.webp"] },
 } as const;
 export type Film = keyof typeof FILMS;
-export type Cut = "wide" | "phone" | "tall";
+export type Cut = "wide" | "phone" | "tall" | "mid"; // mid: for screens that have no use for the widest one
 /** which cut this screen gets. a phone held upright gets its own where there is one, so no sharpness is spent on what it cannot show */
 export const cutFor = (name: Film, tall = true): Cut => { const f = FILMS[name] as Partial<Record<Cut, readonly string[]>>; return tall && f.tall && small() && upright() ? "tall" : f.phone && small() ? "phone" : "wide"; };
 export const filmAt = (name: Film, cut: Cut = cutFor(name)) => at((FILMS[name] as Record<string, readonly string[]>)[cut][0]);

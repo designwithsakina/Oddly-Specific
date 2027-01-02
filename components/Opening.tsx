@@ -35,7 +35,7 @@ export default function Opening({ start }: { start: number | null }) {
       start,
       onReady: () => setReady(true),
       onStop: (n: number) => {
-        if (n >= 5) setNearWater(true);
+        if (n >= 2) setNearWater(true);
         setSaid(n >= 3 ? (n < 5 ? STAIRS[n - 3] : n === 5 ? STAIRS.join(" ") : WATER[n - 6].title) : ""); // the stairs are one move, so their three lines are read together
       },
     });

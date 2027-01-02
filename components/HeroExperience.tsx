@@ -20,9 +20,12 @@ interface HeroExperienceProps {
 export default function HeroExperience({ video1, video2 }: HeroExperienceProps) {
   const [resting, setResting] = useState(opening.active);
   useEffect(() => {
-    const on = (e: Event) => setResting((e as CustomEvent).detail && (!opening.active || opening.stop < 7));
+    // it rests all the way through the dive too, and wakes when you have almost arrived
+    let busy = opening.active || tunnel.active;
+    const look = () => setResting(busy || opening.gone < 0.86), on = (e: Event) => { busy = (e as CustomEvent).detail; look(); };
+    const id = setInterval(look, 120);
     window.addEventListener("opening-active", on);
-    return () => window.removeEventListener("opening-active", on);
+    return () => { clearInterval(id); window.removeEventListener("opening-active", on); };
   }, []);
 
   return (
