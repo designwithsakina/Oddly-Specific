@@ -918,3 +918,12 @@ html:has(#project.on) .shell-menu { opacity:0;pointer-events:none;visibility:hid
   .sound-toggle-btn, .glass-btn-sound-content { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .services-haze { position: absolute; inset: 0; width: 100%; height: 100%; }
 }
+
+/* ---- every size of screen ---- */
+/* very large screens: everything set in rem grows with the screen, so the words never look lost in it */
+@media (min-width: 1800px) and (min-height: 860px) { html { font-size: clamp(16px, min(.89vw, 1.58vh), 30px); } }
+@media (max-width: 400px) { .hero-eyebrow { letter-spacing: .26em; } }
+@media (max-width: 340px) { .hero-eyebrow { letter-spacing: .16em; } }
+@media (max-width: 700px) and (max-height: 620px) { .hero-seat { padding-bottom: 15vh; } }
+/* a phone on its side */
+@media (max-height: 480px) { .hero-seat { padding-bottom: 7vh; } .hero-line { padding-block: .4rem; } .hero-words .mt-7 { margin-top: .6rem; gap: .5rem; } .hero-words p.font-display { font-size: clamp(1.7rem, 10vh, 2.6rem); } .hero-words footer .scroll-line { display: none; } }

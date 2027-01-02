@@ -113,7 +113,7 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
       </header>
 
       {/* centred headline block, seated in the lower-middle beneath the monolith */}
-      <div className="flex flex-1 flex-col items-center justify-end pb-[24vh] sm:pb-[17vh]">
+      <div className="hero-seat flex flex-1 flex-col items-center justify-end pb-[24vh] sm:pb-[17vh]">
         <div ref={reveal} className="flex flex-col items-center">
           {/* framed eyebrow */}
           <div className="overflow-hidden pb-2">
@@ -123,7 +123,7 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
             >
               <span className="h-px w-7 bg-white/30" />
               <span 
-                className="font-sans text-[0.6rem] uppercase tracking-[0.4em]"
+                className="hero-eyebrow whitespace-nowrap font-sans text-[0.6rem] uppercase tracking-[0.4em]"
                 style={{ textShadow: "0 4px 10px rgba(3, 3, 15, 0.8)" }}
               >
                 Strategy · Storytelling · Design
@@ -155,12 +155,12 @@ export default function HeroOverlay({ isAboutRoute = false }: { isAboutRoute?: b
           {/* subline — glowing accent line above it, plus a soft shadow so it
               lifts off the bright image rather than blending in */}
           <div className="mt-7 flex flex-col items-center gap-4">
-            <div className="py-6 w-full flex justify-center">
+            <div className="hero-line py-6 w-full flex justify-center">
               <span data-reveal className="glow-line-h" />
             </div>
             <p
               data-reveal
-              className="font-sans text-[clamp(0.95rem,1.35vw,1.15rem)] font-light leading-relaxed text-white/90"
+              className="font-sans text-[clamp(0.95rem,1.35vw,1.15rem)] text-balance font-light leading-relaxed text-white/90"
               style={{ textShadow: "0 4px 16px rgba(3,3,15,0.9), 0 1px 3px rgba(3,3,15,0.7)" }}
             >
               Brands, Stories, Interfaces and Other Rabbit Holes.
